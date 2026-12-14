@@ -125,8 +125,19 @@ def count_rows(path: Path) -> int:
     return sum(1 for line in path.read_text().splitlines() if line.strip())
 
 
+def count_errors(path: Path) -> int:
+    if not path.exists():
+        return 0
+    return sum(1 for line in path.read_text().splitlines()
+               if line.strip() and json.loads(line).get("error"))
+
+
 def is_complete(run: RunSpec) -> bool:
-    return count_rows(run.out) >= run.expected_rows
+    """Every question has a row, and not every row is an error. A run where every
+    question errored (a model the account cannot reach, a bad key) is a failed run,
+    not a result, so it is rerun. Scattered errors (MCP flakes) are kept as results."""
+    rows = count_rows(run.out)
+    return rows >= run.expected_rows and count_errors(run.out) < rows
 
 
 def evaluate_cmd(run: RunSpec, *, reasoning: str, concurrency: int) -> list[str]:

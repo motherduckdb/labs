@@ -1048,10 +1048,11 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, test_reps: 
             r = futs[fut]
             code = fut.result()
             rows = sw.count_rows(r.out)
-            ok = code == 0 and rows >= r.expected_rows
+            errors = sw.count_errors(r.out)
+            ok = code == 0 and sw.is_complete(r)
             mark = "[green]✓[/green]" if ok else "[red]✗[/red]"
             console.print(f"{mark} {r.model.model_id} {r.split} r{r.rep}: "
-                          f"{rows}/{r.expected_rows} rows (exit {code}) → {r.out}")
+                          f"{rows}/{r.expected_rows} rows, {errors} errors (exit {code}) → {r.out}")
             if not ok:
                 failures.append(f"{r.model.model_id} {r.split} r{r.rep} (log: "
                                 f"{r.out.with_suffix('.log')})")

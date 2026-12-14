@@ -35,6 +35,8 @@ def test_plan_and_completion(tmp_path):
     assert [(r.split, r.rep) for r in runs] == [("test", 1), ("templates", 1), ("templates", 2)]
     smoke = sw.plan_runs(tmp_path, [m], test_reps=1, template_reps=5, smoke=True)
     assert len(smoke) == 1 and smoke[0].expected_rows == 1
+    _write(smoke[0].out, [{**_row("1", False, None), "error": "NotFoundError: 404"}])
+    assert not sw.is_complete(smoke[0])  # every row errored: rerun, not a result
     _write(smoke[0].out, [_row("1", True, "a")])
     assert sw.is_complete(smoke[0])
 
