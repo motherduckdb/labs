@@ -139,6 +139,23 @@ The report gives, per model: test accuracy, $ per run, per question and per corr
 median and p90 seconds per question, and two consistency measures over the template reps
 (the share of questions with the same answer every time, and the share answered correctly every time).
 
+`--reasoning max` with its own `--sweep-id` repeats a sweep at another effort level. `--repair`
+reruns only questions that failed before reaching the model (OpenRouter 402/403s and the like).
+Raw per-question JSONL stays local; the committed `results/sweep/<id>/summary.{csv,json}` are the record.
+
+**December 2026 run** (`results/sweep/2026-12`, reasoning low; `2026-12-max`, reasoning max):
+
+- All 29 models ran the 26 template questions 5 times. 18 were correct on every question of
+  every run, starting with Opus 4.8; accuracy was already saturated in May 2026.
+- The 419-question test split ran on the 14 cheap models that got 26/26 at least once (the
+  expensive perfect scorers were left out on cost). At low, GPT-6.1 Terra and GPT-6 Sol scored
+  419/419; the small models landed at 93.6–98.6%.
+- At max, six cheap models gained: Inkling 2 Small and GPT-5.6 Luna scored 419/419 (about $7–8
+  per 1,000 questions), Qwen4 35B-A3B and Inkling 2 Mini 99.0%. Haiku 5.5 gained one question for
+  5× the cost; GPT-6 Luna barely moved.
+- Not every model got every run: Qwen3.8 Flash is served only by providers the account does not
+  allow, and the 419-question set at max ran once per model.
+
 ### Agentic Company benchmark profile
 
 The same evaluation loop can run the 40-question Agentic Company DABstep set. It reads the
