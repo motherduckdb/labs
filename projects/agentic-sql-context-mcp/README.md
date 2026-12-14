@@ -145,7 +145,7 @@ Raw per-question JSONL stays local; the committed `results/sweep/<id>/summary.{c
 
 **December 2026 run** (`results/sweep/2026-12`, reasoning low; `2026-12-max`, reasoning max):
 
-- All 29 models ran the 26 template questions 5 times. 18 were correct on every question of
+- All 29 models ran the 26 template questions 5 times. 12 were correct on every question of
   every run, starting with Opus 4.8; accuracy was already saturated in May 2026.
 - The 419-question test split ran on the 14 cheap models that got 26/26 at least once (the
   expensive perfect scorers were left out on cost). At low, GPT-6.1 Terra and GPT-6 Sol scored

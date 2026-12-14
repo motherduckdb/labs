@@ -79,3 +79,19 @@ def test_repair_merges_only_clean_reruns(tmp_path, monkeypatch):
     assert rows[1]["is_correct"] and rows[1]["repaired_from_error"].startswith("APIStatusError")
     assert rows[1]["split"] == "templates"
     assert rows[2]["error"]  # still failing: left visible as an error
+
+
+def test_summarize_model_ignores_repair_and_part_files(tmp_path):
+    from src.sweep import summarize_model
+
+    def write(name, rows):
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    base = {"model": "x/y", "cost_usd": 0.01, "elapsed_s": 1.0, "n_tool_calls": 1, "error": None}
+    write("templates_r1.jsonl", [dict(base, task_id="1", is_correct=False), dict(base, task_id="2", is_correct=True)])
+    write("templates_r2.jsonl", [dict(base, task_id="1", is_correct=True), dict(base, task_id="2", is_correct=True)])
+    write("templates_r1.repair.jsonl", [dict(base, task_id="1", is_correct=True)])
+    write("test_r1.part1.jsonl", [dict(base, task_id="9", is_correct=True)])
+    s = summarize_model(tmp_path)
+    assert s["template_reps"] == 2
+    assert s["template_always_correct"] == 0.5

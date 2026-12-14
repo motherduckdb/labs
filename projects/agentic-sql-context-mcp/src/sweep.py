@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import statistics
 import subprocess
 import sys
@@ -273,8 +274,10 @@ def _pct(xs: list[float], q: float) -> float:
 
 def summarize_model(mdir: Path) -> dict | None:
     """Aggregate one model's runs. Returns None when the model has no test run."""
-    test_files = sorted(mdir.glob("test_r*.jsonl"))
-    tmpl_files = sorted(mdir.glob("templates_r*.jsonl"))
+    # Only the runs themselves: test_r1.jsonl, not test_r1.repair.jsonl or other side files.
+    run_file = re.compile(r"^(test|templates)_r\d+\.jsonl$")
+    test_files = sorted(f for f in mdir.glob("test_r*.jsonl") if run_file.match(f.name))
+    tmpl_files = sorted(f for f in mdir.glob("templates_r*.jsonl") if run_file.match(f.name))
     if not test_files and not tmpl_files:
         return None
     model_id = mdir.name.replace("__", "/")

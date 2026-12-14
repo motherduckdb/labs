@@ -1,30 +1,30 @@
-model_id,label,lineage,model_class,active_b,total_b,released,test_runs,test_n,test_correct,test_accuracy,test_errors,test_repaired,test_cost_usd,cost_per_question,cost_per_correct,median_s_per_question,p90_s_per_question,avg_tool_calls,avg_prompt_tokens,avg_completion_tokens,template_reps,template_errors,template_repaired,template_accuracy_mean,template_accuracy_min,template_same_answer,template_always_correct
-anthropic/claude-opus-4.8,Opus 4.8,anthropic,Opus,,,2026-05-27,1,1,1.0,1.0,0,0,0.06,0.05592,0.05592,9.3,9.3,4.0,37688,356,5,0,0,1.0,1.0,1.0,1.0
-anthropic/claude-fable-5,Fable 5,anthropic,Fable,,,2026-06-09,,,,,,,,,,,,,,,5,0,0,0.9692,0.9615,0.9615,0.9615
-z-ai/glm-5.2,GLM-5.2,open,XL,41,753,2026-06-16,2,211,204.5,0.9692,0,3,3.21,0.01523,0.01571,41.6,108.7,12.1,68045,1931,5,0,0,0.9846,0.9615,0.9615,0.9615
-anthropic/claude-sonnet-5,Sonnet 5,anthropic,Sonnet,,,2026-06-30,,,,,,,,,,,,,,,5,0,0,0.9615,0.9615,0.9615,0.9615
-openai/gpt-5.6-sol,GPT-5.6 Sol,openai,Sol,,,2026-07-09,,,,,,,,,,,,,,,5,0,0,1.0,1.0,1.0,1.0
-openai/gpt-5.6-terra,GPT-5.6 Terra,openai,Terra,,,2026-07-09,,,,,,,,,,,,,,,5,0,0,0.9692,0.9615,0.9231,0.9615
-openai/gpt-5.6-luna,GPT-5.6 Luna,openai,Luna,,,2026-07-09,3,419,410.7,0.9801,0,0,1.85,0.00443,0.00452,17.0,27.9,15.4,59260,1301,5,0,0,1.0,1.0,0.9615,1.0
-anthropic/claude-opus-5,Opus 5,anthropic,Opus,,,2026-07-24,,,,,,,,,,,,,,,9,0,35,1.0,1.0,1.0,1.0
-thinkingmachines/inkling-small,Inkling Small,open,M,12,266,2026-07-30,,,,,,,,,,,,,,,5,0,0,0.3615,0.2692,0.5,0.2692
-qwen/qwen3.8-27b,Qwen3.8 27B,open,L,27.8,27.8,2026-08-14,1,419,410.0,0.9785,0,0,3.42,0.00816,0.00834,49.5,78.8,9.9,58160,2333,5,0,0,0.9769,0.9615,0.9231,0.9231
-z-ai/glm-5.3,GLM-5.3,open,XL,41,753,2026-08-18,1,419,400.0,0.9547,0,0,3.56,0.00849,0.00889,12.6,19.4,6.1,38889,1107,5,0,0,0.9769,0.9615,0.9231,0.9231
-z-ai/glm-5.3-flash,GLM-5.3 Flash,open,M,16,321,2026-08-26,,,,,,,,,,,,,,,5,0,0,0.9385,0.9231,0.9615,0.9231
-anthropic/claude-fable-5.1,Fable 5.1,anthropic,Fable,,,2026-09-01,,,,,,,,,,,,,,,8,0,40,1.0,1.0,0.0,0.0
-openai/gpt-6-astra,GPT-6 Astra,openai,Astra,,,2026-09-04,,,,,,,,,,,,,,,5,0,0,1.0,1.0,1.0,1.0
-anthropic/claude-opus-5.5,Opus 5.5,anthropic,Opus,,,2026-09-22,,,,,,,,,,,,,,,6,0,9,1.0,1.0,1.0,1.0
-openai/gpt-6-sol,GPT-6 Sol,openai,Sol,,,2026-09-22,1,419,419.0,1.0,0,0,16.21,0.0387,0.0387,13.7,21.0,12.7,56246,1155,5,0,0,0.9923,0.9615,0.9615,0.9615
-openai/gpt-6-luna,GPT-6 Luna,openai,Luna,,,2026-09-22,1,419,407.0,0.9714,0,0,0.89,0.00213,0.0022,12.4,20.6,13.7,61552,1239,5,0,0,0.9769,0.9231,0.8846,0.8846
-anthropic/claude-sonnet-5.5,Sonnet 5.5,anthropic,Sonnet,,,2026-09-28,1,419,410.0,0.9785,0,0,12.73,0.03038,0.03105,12.3,18.1,4.1,47006,1288,6,0,6,0.9936,0.9615,0.8333,0.8333
-openai/gpt-6.1-sol,GPT-6.1 Sol,openai,Sol,,,2026-09-29,1,419,418.0,0.9976,0,0,11.79,0.02813,0.0282,23.3,37.4,11.0,42964,930,5,0,0,1.0,1.0,1.0,1.0
-anthropic/claude-haiku-5.5,Haiku 5.5,anthropic,Haiku,,,2026-10-07,3,419,413.0,0.9857,0,0,1.18,0.00282,0.00286,15.3,22.5,7.6,63972,2502,6,0,9,1.0,1.0,1.0,1.0
-openai/gpt-6.1-terra,GPT-6.1 Terra,openai,Terra,,,2026-10-26,1,419,419.0,1.0,0,0,7.22,0.01723,0.01723,19.9,30.1,13.7,47096,1134,6,0,1,0.9936,0.9615,1.0,1.0
-anthropic/claude-fable-5.2,Fable 5.2,anthropic,Fable,,,2026-11-09,,,,,,,,,,,,,,,6,0,6,1.0,1.0,1.0,1.0
-thinkingmachines/inkling-2-small,Inkling 2 Small,open,M,17,594,2026-11-09,3,419,405.0,0.9666,0,0,1.42,0.00339,0.0035,12.1,19.5,7.0,53928,1650,5,0,0,0.9846,0.9615,0.9231,0.9615
-openai/gpt-6.2-sol,GPT-6.2 Sol,openai,Sol,,,2026-11-17,,,,,,,,,,,,,,,5,0,0,0.9615,0.9615,0.9615,0.9615
-openai/gpt-6.2-astra,GPT-6.2 Astra,openai,Astra,,,2026-11-17,,,,,,,,,,,,,,,5,0,0,1.0,1.0,0.9615,1.0
-thinkingmachines/inkling-2-mini,Inkling 2 Mini,open,S,3.4,26.4,2026-11-20,3,419,406.3,0.9698,0,0,0.92,0.00221,0.00227,15.1,30.9,7.7,62740,1830,5,0,0,0.9769,0.9231,0.9231,0.9231
-z-ai/glm-5.4,GLM-5.4,open,XL,,,2026-12-01,1,419,405.0,0.9666,0,0,9.71,0.02319,0.02399,21.4,31.3,6.2,41730,1194,6,0,4,0.9872,0.9615,1.0,1.0
-qwen/qwen4-35b-a3b,Qwen4 35B-A3B,open,S,3,35,2026-12-03,1,419,392.0,0.9356,0,0,0.74,0.00176,0.00188,6.9,10.5,7.4,49932,1506,5,0,0,0.9692,0.9231,0.8846,0.8846
-openai/gpt-6.3-astra,GPT-6.3 Astra,openai,Astra,,,2026-12-11,,,,,,,,,,,,,,,5,0,0,1.0,1.0,1.0,1.0
+model_id,label,lineage,model_class,active_b,total_b,released,template_reps,template_errors,template_repaired,template_accuracy_mean,template_accuracy_min,template_same_answer,template_always_correct,test_runs,test_n,test_correct,test_accuracy,test_errors,test_repaired,test_cost_usd,cost_per_question,cost_per_correct,median_s_per_question,p90_s_per_question,avg_tool_calls,avg_prompt_tokens,avg_completion_tokens
+anthropic/claude-opus-4.8,Opus 4.8,anthropic,Opus,,,2026-05-27,5,0,0,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+anthropic/claude-fable-5,Fable 5,anthropic,Fable,,,2026-06-09,5,0,0,0.9692,0.9615,0.9615,0.9615,,,,,,,,,,,,,,
+z-ai/glm-5.2,GLM-5.2,open,XL,41,753,2026-06-16,5,0,0,0.9846,0.9615,0.9615,0.9615,1,419,406.0,0.969,0,3,6.38,0.01523,0.01571,41.7,108.7,12.1,67995,1934
+anthropic/claude-sonnet-5,Sonnet 5,anthropic,Sonnet,,,2026-06-30,5,0,0,0.9615,0.9615,0.9615,0.9615,,,,,,,,,,,,,,
+openai/gpt-5.6-sol,GPT-5.6 Sol,openai,Sol,,,2026-07-09,5,0,0,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+openai/gpt-5.6-terra,GPT-5.6 Terra,openai,Terra,,,2026-07-09,5,0,0,0.9692,0.9615,0.9231,0.9615,,,,,,,,,,,,,,
+openai/gpt-5.6-luna,GPT-5.6 Luna,openai,Luna,,,2026-07-09,5,0,0,1.0,1.0,0.9615,1.0,3,419,410.7,0.9801,0,0,1.85,0.00443,0.00452,17.0,27.9,15.4,59260,1301
+anthropic/claude-opus-5,Opus 5,anthropic,Opus,,,2026-07-24,5,0,35,1.0,1.0,0.9615,1.0,,,,,,,,,,,,,,
+thinkingmachines/inkling-small,Inkling Small,open,M,12,266,2026-07-30,5,0,0,0.3615,0.2692,0.5,0.2692,,,,,,,,,,,,,,
+qwen/qwen3.8-27b,Qwen3.8 27B,open,L,27.8,27.8,2026-08-14,5,0,0,0.9769,0.9615,0.9231,0.9231,1,419,410.0,0.9785,0,0,3.42,0.00816,0.00834,49.5,78.8,9.9,58160,2333
+z-ai/glm-5.3,GLM-5.3,open,XL,41,753,2026-08-18,5,0,0,0.9769,0.9615,0.9231,0.9231,1,419,400.0,0.9547,0,0,3.56,0.00849,0.00889,12.6,19.4,6.1,38889,1107
+z-ai/glm-5.3-flash,GLM-5.3 Flash,open,M,16,321,2026-08-26,5,0,0,0.9385,0.9231,0.9615,0.9231,,,,,,,,,,,,,,
+anthropic/claude-fable-5.1,Fable 5.1,anthropic,Fable,,,2026-09-01,5,0,40,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+openai/gpt-6-astra,GPT-6 Astra,openai,Astra,,,2026-09-04,5,0,0,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+anthropic/claude-opus-5.5,Opus 5.5,anthropic,Opus,,,2026-09-22,5,0,9,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+openai/gpt-6-sol,GPT-6 Sol,openai,Sol,,,2026-09-22,5,0,0,0.9923,0.9615,0.9615,0.9615,1,419,419.0,1.0,0,0,16.21,0.0387,0.0387,13.7,21.0,12.7,56246,1155
+openai/gpt-6-luna,GPT-6 Luna,openai,Luna,,,2026-09-22,5,0,0,0.9769,0.9231,0.8846,0.8846,1,419,407.0,0.9714,0,0,0.89,0.00213,0.0022,12.4,20.6,13.7,61552,1239
+anthropic/claude-sonnet-5.5,Sonnet 5.5,anthropic,Sonnet,,,2026-09-28,5,0,6,0.9923,0.9615,0.9615,0.9615,1,419,410.0,0.9785,0,0,12.73,0.03038,0.03105,12.3,18.1,4.1,47006,1288
+openai/gpt-6.1-sol,GPT-6.1 Sol,openai,Sol,,,2026-09-29,5,0,0,1.0,1.0,1.0,1.0,1,419,418.0,0.9976,0,0,11.79,0.02813,0.0282,23.3,37.4,11.0,42964,930
+anthropic/claude-haiku-5.5,Haiku 5.5,anthropic,Haiku,,,2026-10-07,5,0,9,1.0,1.0,1.0,1.0,3,419,413.0,0.9857,0,0,1.18,0.00282,0.00286,15.3,22.5,7.6,63972,2502
+openai/gpt-6.1-terra,GPT-6.1 Terra,openai,Terra,,,2026-10-26,5,0,1,0.9923,0.9615,0.9231,0.9615,1,419,419.0,1.0,0,0,7.22,0.01723,0.01723,19.9,30.1,13.7,47096,1134
+anthropic/claude-fable-5.2,Fable 5.2,anthropic,Fable,,,2026-11-09,5,0,6,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
+thinkingmachines/inkling-2-small,Inkling 2 Small,open,M,17,594,2026-11-09,5,0,0,0.9846,0.9615,0.9231,0.9615,3,419,405.0,0.9666,0,0,1.42,0.00339,0.0035,12.1,19.5,7.0,53928,1650
+openai/gpt-6.2-sol,GPT-6.2 Sol,openai,Sol,,,2026-11-17,5,0,0,0.9615,0.9615,0.9615,0.9615,,,,,,,,,,,,,,
+openai/gpt-6.2-astra,GPT-6.2 Astra,openai,Astra,,,2026-11-17,5,0,0,1.0,1.0,0.9615,1.0,,,,,,,,,,,,,,
+thinkingmachines/inkling-2-mini,Inkling 2 Mini,open,S,3.4,26.4,2026-11-20,5,0,0,0.9769,0.9231,0.9231,0.9231,3,419,406.3,0.9698,0,0,0.92,0.00221,0.00227,15.1,30.9,7.7,62740,1830
+z-ai/glm-5.4,GLM-5.4,open,XL,,,2026-12-01,5,0,4,0.9846,0.9615,0.9231,0.9231,1,419,405.0,0.9666,0,0,9.71,0.02319,0.02399,21.4,31.3,6.2,41730,1194
+qwen/qwen4-35b-a3b,Qwen4 35B-A3B,open,S,3,35,2026-12-03,5,0,0,0.9692,0.9231,0.8846,0.8846,1,419,392.0,0.9356,0,0,0.74,0.00176,0.00188,6.9,10.5,7.4,49932,1506
+openai/gpt-6.3-astra,GPT-6.3 Astra,openai,Astra,,,2026-12-11,5,0,0,1.0,1.0,1.0,1.0,,,,,,,,,,,,,,
