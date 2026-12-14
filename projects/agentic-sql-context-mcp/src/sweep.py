@@ -178,6 +178,43 @@ def run_one(run: RunSpec, *, reasoning: str, concurrency: int) -> int:
     return proc.returncode
 
 
+def errored_task_ids(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    return [str(r["task_id"]) for r in _load(path) if r.get("error")]
+
+
+def repair_one(run: RunSpec, *, reasoning: str, concurrency: int) -> tuple[int, int]:
+    """Rerun only the questions in `run.out` whose row is an infrastructure error
+    (an exception before or during the agent loop, e.g. OpenRouter 402/429 or an
+    MCP transport flake: the model never answered), and swap in the new rows.
+
+    A row is replaced only when its rerun has no error, so a question that keeps
+    failing stays visibly an error. Returns (errored before, still errored after)."""
+    ids = errored_task_ids(run.out)
+    if not ids:
+        return 0, 0
+    repair_out = run.out.with_name(run.out.stem + ".repair.jsonl")
+    cmd = evaluate_cmd(
+        RunSpec(run.model, run.split, run.rep, repair_out),
+        reasoning=reasoning, concurrency=concurrency,
+    )
+    cmd = [c for c in cmd if c not in ("--split", run.split)]
+    cmd += ["--task-ids", ",".join(ids)]
+    with repair_out.with_suffix(".log").open("w") as log:
+        subprocess.run(cmd, cwd=REPO_ROOT, stdout=log, stderr=subprocess.STDOUT, check=False)
+    fixed = {str(r["task_id"]): r for r in _load(repair_out) if not r.get("error")} \
+        if repair_out.exists() else {}
+    merged = []
+    for r in _load(run.out):
+        tid = str(r["task_id"])
+        if r.get("error") and tid in fixed:
+            r = {**fixed[tid], "split": run.split, "repaired_from_error": r["error"][:300]}
+        merged.append(r)
+    run.out.write_text("".join(json.dumps(r) + "\n" for r in merged))
+    return len(ids), len(errored_task_ids(run.out))
+
+
 # ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
@@ -221,7 +258,8 @@ def summarize_model(mdir: Path) -> dict | None:
             test_n=n // n_runs,
             test_correct=round(correct / n_runs, 1),
             test_accuracy=round(correct / n, 4),
-            test_errors=sum(1 for r in test_rows if r.get("correctness") == "error"),
+            test_errors=sum(1 for r in test_rows if r.get("error")),
+            test_repaired=sum(1 for r in test_rows if r.get("repaired_from_error")),
             test_cost_usd=round(cost / n_runs, 2),
             cost_per_question=round(cost / n, 5),
             cost_per_correct=round(cost / correct, 5) if correct else None,
@@ -247,6 +285,9 @@ def summarize_model(mdir: Path) -> dict | None:
         accs = [sum(1 for r in rows if r.get("is_correct")) / max(len(rows), 1) for rows in reps]
         out.update(
             template_reps=n_reps,
+            template_errors=sum(1 for rows in reps for r in rows if r.get("error")),
+            template_repaired=sum(
+                1 for rows in reps for r in rows if r.get("repaired_from_error")),
             template_accuracy_mean=round(statistics.mean(accs), 4),
             template_accuracy_min=round(min(accs), 4),
             # Same answer every time, whether right or wrong.

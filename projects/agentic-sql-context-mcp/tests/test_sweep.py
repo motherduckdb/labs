@@ -58,3 +58,24 @@ def test_summarize_model(tmp_path):
     assert s["template_accuracy_mean"] == pytest.approx(0.5)
     assert s["template_same_answer"] == pytest.approx(2 / 3, abs=1e-4)
     assert s["template_always_correct"] == pytest.approx(1 / 3, abs=1e-4)
+
+
+def test_repair_merges_only_clean_reruns(tmp_path, monkeypatch):
+    m = sw.BY_ID["anthropic/claude-opus-4.8"]
+    run = sw.RunSpec(m, "templates", 1, tmp_path / m.slug / "templates_r1.jsonl")
+    err = "APIStatusError: Error code: 402"
+    _write(run.out, [_row("1", True, "a"), {**_row("2", False, None), "error": err},
+                     {**_row("3", False, None), "error": err}])
+
+    def fake_run(cmd, **kw):
+        assert cmd[cmd.index("--task-ids") + 1] == "2,3"
+        out = Path(cmd[cmd.index("--out") + 1])
+        _write(out, [_row("2", True, "b"), {**_row("3", False, None), "error": err}])
+    monkeypatch.setattr(sw.subprocess, "run", fake_run)
+
+    assert sw.repair_one(run, reasoning="low", concurrency=1) == (2, 1)
+    rows = [json.loads(line) for line in run.out.read_text().splitlines()]
+    assert [r["task_id"] for r in rows] == ["1", "2", "3"]
+    assert rows[1]["is_correct"] and rows[1]["repaired_from_error"].startswith("APIStatusError")
+    assert rows[1]["split"] == "templates"
+    assert rows[2]["error"]  # still failing: left visible as an error

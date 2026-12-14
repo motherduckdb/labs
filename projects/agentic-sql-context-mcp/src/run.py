@@ -1012,11 +1012,14 @@ def summary(jsonl_path: Path) -> None:
               help="Runs (model × split × rep) in parallel. Total MCP sessions = this × concurrency.")
 @click.option("--smoke", is_flag=True, default=False,
               help="One template question per model, to check every model works before spending.")
+@click.option("--repair", is_flag=True, default=False,
+              help="Rerun only the questions whose row is an infrastructure error "
+                   "(the model never answered) in already-complete runs.")
 @click.option("--dry-run", is_flag=True, default=False, help="Print the plan; run nothing.")
 def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: str | None,
           test_reps: int,
           template_reps: int, reasoning: str, concurrency: int, parallel_runs: int,
-          smoke: bool, dry_run: bool) -> None:
+          smoke: bool, repair: bool, dry_run: bool) -> None:
     """Run the same skill, guides and data across the model registry (resumable)."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -1029,6 +1032,22 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: st
     sweep_dir = sw.SWEEP_ROOT / sweep_id
     runs = sw.plan_runs(sweep_dir, models, test_reps=test_reps,
                         template_reps=template_reps, smoke=smoke)
+    if repair:
+        to_fix = [r for r in runs if sw.is_complete(r) and sw.errored_task_ids(r.out)]
+        console.print(f"{len(to_fix)} complete runs have errored questions"
+                      + (f" ({sum(len(sw.errored_task_ids(r.out)) for r in to_fix)} questions)"
+                         if to_fix else ""))
+        if dry_run or not to_fix:
+            return
+        from concurrent.futures import ThreadPoolExecutor as _Pool
+        with _Pool(max_workers=parallel_runs) as pool:
+            for r, (before, after) in zip(to_fix, pool.map(
+                    lambda r: sw.repair_one(r, reasoning=reasoning, concurrency=concurrency),
+                    to_fix)):
+                mark = "[green]✓[/green]" if after == 0 else "[yellow]![/yellow]"
+                console.print(f"{mark} {r.model.model_id} {r.split} r{r.rep}: "
+                              f"{before} errored → {after} still errored")
+        return
     todo = [r for r in runs if not sw.is_complete(r)]
 
     plan = Table(title=f"sweep {sweep_id} · reasoning={reasoning}", show_header=True)
