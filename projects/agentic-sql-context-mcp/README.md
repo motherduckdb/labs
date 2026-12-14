@@ -118,6 +118,26 @@ uvx --from "git+https://github.com/motherduckdb/labs#subdirectory=projects/contr
     controllog-viz dashboard --source results --open -o dashboard.html
 ```
 
+### Model sweep (performance over time)
+
+`asm sweep` reruns the same skill, guides (`guides.lock.json`), MotherDuck data, scorer and
+reasoning setting across a registry of pinned model ids in `src/sweep.py` (the Anthropic lineage
+since Opus 4.8, the latest OpenAI models, and cheap open-weight models). Only the model changes.
+For each model it runs the 419-question test split once (accuracy, cost, speed) and the 26
+template questions 5 times (answer consistency). Runs are ordinary `asm evaluate` subprocesses;
+a results file that already holds every question is skipped, so rerunning resumes.
+
+```bash
+uv run asm sweep --sweep-id 2026-12 --dry-run          # the plan
+uv run asm sweep --sweep-id 2026-12-smoke --smoke      # one question per model
+uv run asm sweep --sweep-id 2026-12 --lineage anthropic
+uv run asm sweep-report 2026-12                        # summary.csv / summary.json
+```
+
+The report gives, per model: test accuracy, $ per run, per question and per correct answer,
+median and p90 seconds per question, and two consistency measures over the template reps
+(the share of questions with the same answer every time, and the share answered correctly every time).
+
 ### Agentic Company benchmark profile
 
 The same evaluation loop can run the 40-question Agentic Company DABstep set. It reads the
