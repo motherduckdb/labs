@@ -150,8 +150,8 @@ Raw per-question JSONL stays local; the committed `results/sweep/<id>/summary.{c
 - The 419-question test split ran on the 14 cheap models that got 26/26 at least once (the
   expensive perfect scorers were left out on cost). At low, GPT-6.1 Terra and GPT-6 Sol scored
   419/419; the small models landed at 93.6–98.6%.
-- At max, six cheap models gained: Inkling 2 Small and GPT-5.6 Luna scored 419/419 (about $7–8
-  per 1,000 questions), Qwen4 35B-A3B and Inkling 2 Mini 99.0%. Haiku 5.5 gained one question for
+- At max, six cheap models gained: Inkling 2 Small scored 419, 419 and 418 over three runs (about $7
+  per 1,000 questions) and GPT-5.6 Luna 419/419 in one run (about $8), Qwen4 35B-A3B and Inkling 2 Mini 99.0%. Haiku 5.5 gained one question for
   5× the cost; GPT-6 Luna barely moved.
 - Not every model got every run: Qwen3.8 Flash is served only by providers the account does not
   allow, and the 419-question set at max ran once per model.
