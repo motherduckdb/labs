@@ -63,6 +63,8 @@ MODELS: tuple[SweepModel, ...] = (
     SweepModel("openai/gpt-6.3-astra", "GPT-6.3 Astra", "openai", "2026-12-11"),
     # Latest cheap open-weight models
     SweepModel("z-ai/glm-5.3-flash", "GLM-5.3 Flash", "open", "2026-08-26"),
+    # Served only by Alibaba/Featherless on OpenRouter: needs Alibaba in the account's
+    # allowed providers. Left out of the 2026-12 sweep with --exclude.
     SweepModel("qwen/qwen3.8-flash", "Qwen3.8 Flash", "open", "2026-08-26"),
     SweepModel("thinkingmachines/inkling-2-small", "Inkling 2 Small", "open", "2026-11-09"),
     SweepModel("thinkingmachines/inkling-2-mini", "Inkling 2 Mini", "open", "2026-11-20"),
@@ -71,8 +73,16 @@ MODELS: tuple[SweepModel, ...] = (
 BY_ID = {m.model_id: m for m in MODELS}
 
 
-def select_models(model_ids: str | None, lineage: str | None) -> list[SweepModel]:
+def select_models(
+    model_ids: str | None, lineage: str | None, exclude: str | None = None
+) -> list[SweepModel]:
     chosen = list(MODELS)
+    if exclude:
+        dropped = [s.strip() for s in exclude.split(",") if s.strip()]
+        unknown = [d for d in dropped if d not in BY_ID]
+        if unknown:
+            raise ValueError(f"not in the sweep registry: {unknown}")
+        chosen = [m for m in chosen if m.model_id not in dropped]
     if lineage:
         chosen = [m for m in chosen if m.lineage == lineage]
     if model_ids:

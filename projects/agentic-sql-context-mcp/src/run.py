@@ -1001,6 +1001,7 @@ def summary(jsonl_path: Path) -> None:
 @click.option("--models", "model_ids", default=None,
               help="Comma-separated pinned model ids from the registry in src/sweep.py.")
 @click.option("--lineage", type=click.Choice(["anthropic", "openai", "open"]), default=None)
+@click.option("--exclude", default=None, help="Comma-separated model ids to leave out.")
 @click.option("--test-reps", type=click.IntRange(min=0), default=1, show_default=True)
 @click.option("--template-reps", type=click.IntRange(min=0), default=5, show_default=True)
 @click.option("--reasoning", type=click.Choice(["low", "medium", "high", "max", "off"]),
@@ -1012,7 +1013,8 @@ def summary(jsonl_path: Path) -> None:
 @click.option("--smoke", is_flag=True, default=False,
               help="One template question per model, to check every model works before spending.")
 @click.option("--dry-run", is_flag=True, default=False, help="Print the plan; run nothing.")
-def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, test_reps: int,
+def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: str | None,
+          test_reps: int,
           template_reps: int, reasoning: str, concurrency: int, parallel_runs: int,
           smoke: bool, dry_run: bool) -> None:
     """Run the same skill, guides and data across the model registry (resumable)."""
@@ -1021,7 +1023,7 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, test_reps: 
     from src import sweep as sw
 
     try:
-        models = sw.select_models(model_ids, lineage)
+        models = sw.select_models(model_ids, lineage, exclude)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
     sweep_dir = sw.SWEEP_ROOT / sweep_id
