@@ -37,37 +37,77 @@ class SweepModel:
     label: str
     lineage: str  # anthropic | openai | open
     released: str  # OpenRouter listing date, YYYY-MM-DD
+    model_class: str  # tier within the lineage; for open models, an active-parameter bucket
+    active_b: float | None = None  # open models: active parameters per token, billions
+    total_b: float | None = None  # open models: total parameters, billions (None = unpublished)
 
     @property
     def slug(self) -> str:
         return self.model_id.replace("/", "__")
 
 
+# Open-model size classes by ACTIVE parameters per token (all of a dense model's,
+# the routed + shared experts in use for a MoE): what drives serving cost and speed.
+OPEN_CLASSES = (("XL", 35), ("L", 20), ("M", 10), ("S", 0))
+CLASS_ORDER = {
+    "anthropic": ("Fable", "Opus", "Sonnet", "Haiku"),
+    "openai": ("Astra", "Sol", "Terra", "Luna"),
+    "open": ("XL", "L", "M", "S"),
+}
+
+
+def open_class(active_b: float) -> str:
+    return next(name for name, floor in OPEN_CLASSES if active_b >= floor)
+
+
+def _open(model_id, label, released, active_b, total_b, model_class=None):
+    return SweepModel(model_id, label, "open", released,
+                      model_class or open_class(active_b), active_b, total_b)
+
+
 # Pinned model ids. The release date is when OpenRouter listed the model, used to
-# order the over-time chart.
+# order the over-time charts. Everything listed since Opus 4.8 (2026-05-27).
 MODELS: tuple[SweepModel, ...] = (
-    # Anthropic lineage since Opus 4.8
-    SweepModel("anthropic/claude-opus-4.8", "Opus 4.8", "anthropic", "2026-05-27"),
-    SweepModel("anthropic/claude-fable-5", "Fable 5", "anthropic", "2026-06-09"),
-    SweepModel("anthropic/claude-sonnet-5", "Sonnet 5", "anthropic", "2026-06-30"),
-    SweepModel("anthropic/claude-opus-5", "Opus 5", "anthropic", "2026-07-24"),
-    SweepModel("anthropic/claude-fable-5.1", "Fable 5.1", "anthropic", "2026-09-01"),
-    SweepModel("anthropic/claude-opus-5.5", "Opus 5.5", "anthropic", "2026-09-22"),
-    SweepModel("anthropic/claude-sonnet-5.5", "Sonnet 5.5", "anthropic", "2026-09-28"),
-    SweepModel("anthropic/claude-haiku-5.5", "Haiku 5.5", "anthropic", "2026-10-07"),
-    SweepModel("anthropic/claude-fable-5.2", "Fable 5.2", "anthropic", "2026-11-09"),
-    # Latest OpenAI
-    SweepModel("openai/gpt-6-luna", "GPT-6 Luna", "openai", "2026-09-22"),
-    SweepModel("openai/gpt-6.1-terra", "GPT-6.1 Terra", "openai", "2026-10-26"),
-    SweepModel("openai/gpt-6.2-sol", "GPT-6.2 Sol", "openai", "2026-11-17"),
-    SweepModel("openai/gpt-6.3-astra", "GPT-6.3 Astra", "openai", "2026-12-11"),
-    # Latest cheap open-weight models
-    SweepModel("z-ai/glm-5.3-flash", "GLM-5.3 Flash", "open", "2026-08-26"),
+    # Anthropic: Fable / Opus / Sonnet / Haiku
+    SweepModel("anthropic/claude-opus-4.8", "Opus 4.8", "anthropic", "2026-05-27", "Opus"),
+    SweepModel("anthropic/claude-fable-5", "Fable 5", "anthropic", "2026-06-09", "Fable"),
+    SweepModel("anthropic/claude-sonnet-5", "Sonnet 5", "anthropic", "2026-06-30", "Sonnet"),
+    SweepModel("anthropic/claude-opus-5", "Opus 5", "anthropic", "2026-07-24", "Opus"),
+    SweepModel("anthropic/claude-fable-5.1", "Fable 5.1", "anthropic", "2026-09-01", "Fable"),
+    SweepModel("anthropic/claude-opus-5.5", "Opus 5.5", "anthropic", "2026-09-22", "Opus"),
+    SweepModel("anthropic/claude-sonnet-5.5", "Sonnet 5.5", "anthropic", "2026-09-28", "Sonnet"),
+    SweepModel("anthropic/claude-haiku-5.5", "Haiku 5.5", "anthropic", "2026-10-07", "Haiku"),
+    SweepModel("anthropic/claude-fable-5.2", "Fable 5.2", "anthropic", "2026-11-09", "Fable"),
+    # OpenAI: Astra / Sol / Terra / Luna (no -pro variants)
+    SweepModel("openai/gpt-5.6-sol", "GPT-5.6 Sol", "openai", "2026-07-09", "Sol"),
+    SweepModel("openai/gpt-5.6-terra", "GPT-5.6 Terra", "openai", "2026-07-09", "Terra"),
+    SweepModel("openai/gpt-5.6-luna", "GPT-5.6 Luna", "openai", "2026-07-09", "Luna"),
+    SweepModel("openai/gpt-6-astra", "GPT-6 Astra", "openai", "2026-09-04", "Astra"),
+    SweepModel("openai/gpt-6-sol", "GPT-6 Sol", "openai", "2026-09-22", "Sol"),
+    SweepModel("openai/gpt-6-luna", "GPT-6 Luna", "openai", "2026-09-22", "Luna"),
+    SweepModel("openai/gpt-6.1-sol", "GPT-6.1 Sol", "openai", "2026-09-29", "Sol"),
+    SweepModel("openai/gpt-6.1-terra", "GPT-6.1 Terra", "openai", "2026-10-26", "Terra"),
+    SweepModel("openai/gpt-6.2-sol", "GPT-6.2 Sol", "openai", "2026-11-17", "Sol"),
+    SweepModel("openai/gpt-6.2-astra", "GPT-6.2 Astra", "openai", "2026-11-17", "Astra"),
+    SweepModel("openai/gpt-6.3-astra", "GPT-6.3 Astra", "openai", "2026-12-11", "Astra"),
+    # Open-weight (Z.ai GLM, Thinking Machines Inkling, Qwen), by active parameters.
+    # Active/total from the OpenRouter listing or the model name; GLM active counts are
+    # computed from the Hugging Face config.json (attention + 8 routed + 1 shared expert
+    # per MoE layer + dense layers + output head), which reproduces GLM's published
+    # totals to within 1-3%.
+    _open("z-ai/glm-5.2", "GLM-5.2", "2026-06-16", 41, 753),
+    _open("thinkingmachines/inkling-small", "Inkling Small", "2026-07-30", 12, 266),
+    _open("z-ai/glm-5.3", "GLM-5.3", "2026-08-18", 41, 753),
+    _open("z-ai/glm-5.3-flash", "GLM-5.3 Flash", "2026-08-26", 16, 321),
+    _open("qwen/qwen3.8-27b", "Qwen3.8 27B", "2026-08-14", 27.8, 27.8),  # dense
     # Served only by Alibaba/Featherless on OpenRouter: needs Alibaba in the account's
-    # allowed providers. Left out of the 2026-12 sweep with --exclude.
-    SweepModel("qwen/qwen3.8-flash", "Qwen3.8 Flash", "open", "2026-08-26"),
-    SweepModel("thinkingmachines/inkling-2-small", "Inkling 2 Small", "open", "2026-11-09"),
-    SweepModel("thinkingmachines/inkling-2-mini", "Inkling 2 Mini", "open", "2026-11-20"),
+    # allowed providers. Left out of the 2026-12 sweep with --exclude. Size unpublished.
+    _open("qwen/qwen3.8-flash", "Qwen3.8 Flash", "2026-08-26", None, None, "M"),
+    _open("thinkingmachines/inkling-2-small", "Inkling 2 Small", "2026-11-09", 17, 594),
+    _open("thinkingmachines/inkling-2-mini", "Inkling 2 Mini", "2026-11-20", 3.4, 26.4),
+    # Size unpublished (gated weights); Z.ai's flagship, so placed with GLM-5.3 in XL.
+    _open("z-ai/glm-5.4", "GLM-5.4", "2026-12-01", None, None, "XL"),
+    _open("qwen/qwen4-35b-a3b", "Qwen4 35B-A3B", "2026-12-03", 3, 35),
 )
 
 BY_ID = {m.model_id: m for m in MODELS}
@@ -243,6 +283,9 @@ def summarize_model(mdir: Path) -> dict | None:
         "model_id": model_id,
         "label": meta.label if meta else model_id,
         "lineage": meta.lineage if meta else "",
+        "model_class": meta.model_class if meta else "",
+        "active_b": meta.active_b if meta else None,
+        "total_b": meta.total_b if meta else None,
         "released": meta.released if meta else "",
     }
 
