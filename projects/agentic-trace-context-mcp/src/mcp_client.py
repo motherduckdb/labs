@@ -104,10 +104,32 @@ class MCPResult:
     text: str
     is_error: bool
     rows: list | None
+    # UTF-8 bytes of the content blocks the server returned (upstream's measure);
+    # None for results refused locally, which never reach the server.
+    wire_bytes: int | None = None
+
+    @property
+    def local(self) -> bool:
+        return self.wire_bytes is None
 
     @property
     def nbytes(self) -> int:
-        return len(self.text.encode())
+        return self.wire_bytes or 0
+
+
+def payload_bytes(content: Any) -> int:
+    """Response size as upstream counts it: text blocks' UTF-8 bytes, else compact JSON."""
+    if content is None:
+        return 0
+    if isinstance(content, str):
+        return len(content.encode())
+    if isinstance(content, list):
+        total = 0
+        for block in content:
+            text = block.get("text") if isinstance(block, dict) else getattr(block, "text", None)
+            total += payload_bytes(text if text is not None else "")
+        return total
+    return len(json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode())
 
 
 def _guide_write_violation(name: str, args: dict) -> str | None:
@@ -255,6 +277,7 @@ class MCPSession:
 
         result = await self._session.call_tool(name, call_args)
         is_error = getattr(result, "isError", False) is True
+        wire_bytes = payload_bytes(getattr(result, "content", None))
 
         structured = getattr(result, "structuredContent", None)
         if structured is not None:
@@ -293,7 +316,7 @@ class MCPSession:
         if failed:
             is_error = True
             text = f"Tool reported failure: {message}\n\n{text}"
-        return MCPResult(text=text, is_error=is_error, rows=rows)
+        return MCPResult(text=text, is_error=is_error, rows=rows, wire_bytes=wire_bytes)
 
     async def _normalize_list_columns_args(self, args: dict) -> dict | MCPResult:
         """Accept `table`, `schema.table` or `database.schema.table`."""

@@ -42,7 +42,7 @@ from src.agent import (
     run_agent,
 )
 from src.load import DEFAULT_DATABASE
-from src.mcp_client import ARM_MCP_TOOLS, create_mcp_session
+from src.mcp_client import _DB_IDENTIFIER, ARM_MCP_TOOLS, create_mcp_session
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "results"
@@ -282,6 +282,10 @@ def evaluate(
     """Run the agent on the benchmark questions and write results/<arm>_<label>.jsonl."""
     model = MODEL_ALIASES.get(model, model)
     database = database or _md_database()
+    if not _DB_IDENTIFIER.match(database):
+        raise click.ClickException(
+            f"Invalid database {database!r}: expected a plain [A-Za-z_][A-Za-z0-9_]* identifier."
+        )
     try:
         all_cases = upstream.cases()
         default_ids = upstream.default_case_ids()
@@ -441,8 +445,11 @@ async def _evaluate_loop(
             all_calls = earlier_calls + state.tool_calls
             stats_state = RunState(schema=case["schema"], tool_calls=all_calls)
             stats = stats_state.mcp_stats()
+            # Upstream's "at least one MCP call" gate applies to the attempt that
+            # produced the answer, not to calls from a discarded earlier attempt.
+            final_attempt_mcp_calls = len(state.mcp_calls())
             result = scoring.score_answer(
-                case_id, state.answer, answer_key, mcp_calls=stats["mcp_calls"],
+                case_id, state.answer, answer_key, mcp_calls=final_attempt_mcp_calls,
                 run_error=None if state.submitted else err,
             )
             correctness = result.correctness

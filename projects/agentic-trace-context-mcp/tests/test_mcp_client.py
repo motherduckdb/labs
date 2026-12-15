@@ -10,7 +10,8 @@ class FakeResult:
     def __init__(self, structured):
         self.isError = False
         self.structuredContent = structured
-        self.content = None
+        # Real servers send a text block alongside structured content.
+        self.content = [{"type": "text", "text": json.dumps(structured)}]
 
 
 class FakeSession:
@@ -46,11 +47,12 @@ def test_query_injects_database_and_blocks_writes():
     fake = FakeSession()
     s = MCPSession(fake, database="tau2_traces", agent_tools=ARM_MCP_TOOLS["baseline"])
     r = run(s.call_tool("query", {"sql": "SELECT 1", "database": "other"}))
-    assert not r.is_error and r.rows == [[1]] and r.nbytes == len(r.text.encode())
+    assert not r.is_error and r.rows == [[1]] and not r.local
+    assert r.nbytes == len(json.dumps({"columns": ["n"], "rows": [[1]]}).encode())
     assert fake.calls[-1] == ("query", {"sql": "SELECT 1", "database": "tau2_traces"})
     for sql in ("DROP TABLE spans", "SELECT 1; DELETE FROM spans", "EXPLAIN ANALYZE SELECT 1"):
         r = run(s.call_tool("query", {"sql": sql}))
-        assert r.is_error and r.text.startswith("Refused")
+        assert r.is_error and r.text.startswith("Refused") and r.local and r.nbytes == 0
     assert len(fake.calls) == 1
 
 
@@ -80,3 +82,11 @@ def test_guides_confined_to_prefix():
     assert fake.calls[-1] == ("list_guides", {"topic": "trace-query/tools"})
     assert not run(s.call_tool("get_guide", {"uuid": "u-1"})).is_error
     assert run(s.call_tool("get_guide", {"uuid": "u-other"})).is_error
+
+
+def test_payload_bytes_matches_upstream_measure():
+    from src.mcp_client import payload_bytes
+
+    assert payload_bytes(None) == 0
+    assert payload_bytes([{"type": "text", "text": "héllo"}, {"type": "text", "text": "ab"}]) == 8
+    assert payload_bytes({"a": "é", "b": [1, 2]}) == len('{"a":"é","b":[1,2]}'.encode())

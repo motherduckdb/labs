@@ -186,6 +186,9 @@ Caveats on these runs:
   v2 has no counts.
 - The agent's `query` tool is read-only but not confined to `tau2_traces`; on the shared
   devrel account it can see other databases. None hold this benchmark's answers.
+- "Resp MB" in these runs was the size of the JSON-encoded structured result, and calls the
+  harness refused locally counted as MCP calls. Since then both follow upstream: UTF-8 bytes
+  of the returned content, and only calls that reach the server.
 
 What it shows:
 

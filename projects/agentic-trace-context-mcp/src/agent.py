@@ -553,7 +553,10 @@ async def _mcp_tool(
         call.update(error=f"{type(e).__name__}: {e}", transport_error=not isinstance(e, ValueError))
         state.record(_with_tool_timing(call, start_time, start_perf))
         return f"ERROR: {e}" + _budget_suffix(state)
-    call["bytes"] = result.nbytes
+    if result.local:  # refused before any request: not an MCP call, no bytes
+        call.update(mcp=False, local_refusal=True)
+    else:
+        call["bytes"] = result.nbytes
     if result.is_error:
         call["error"] = result.text[:2000]
         state.record(_with_tool_timing(call, start_time, start_perf))
@@ -647,8 +650,8 @@ class AgentRun:
 _NUDGE = (
     "You have not submitted a valid answer yet (you either never called `submit_answer` "
     "or your submission failed validation). An unsubmitted run scores zero. Call "
-    "`submit_answer` now with your best JSON answer matching the schema; if a requested "
-    "result is unavailable, say so in note."
+    "`submit_answer` now with your best JSON answer matching the schema; explain anything "
+    "you could not determine in the schema's free-text field."
 )
 
 

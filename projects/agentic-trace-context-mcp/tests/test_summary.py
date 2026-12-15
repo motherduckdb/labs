@@ -16,3 +16,13 @@ def test_summarize_rows():
     assert s["mcp_calls"] == 10 and s["response_mb"] == 3.0
     assert s["median_s"] == 20 and s["flaky"] == 1
     assert summarize_rows([{"is_correct": False, "cost_usd": 1}])["per_correct_usd"] is None
+
+
+def test_evaluate_rejects_invalid_database_up_front():
+    from click.testing import CliRunner
+
+    from src.run import cli
+
+    result = CliRunner().invoke(cli, ["evaluate", "--arm", "baseline", "--database", "bad-name; drop"])
+    assert result.exit_code != 0
+    assert "Invalid database" in result.output

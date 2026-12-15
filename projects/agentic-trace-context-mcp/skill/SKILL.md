@@ -64,11 +64,10 @@ whose descriptions match it. Read the body; do not work from titles alone.
   exactly the fields in the schema and the stated types: integers as integers,
   numbers as numbers, `null` only where the schema allows it, lists as JSON
   arrays. No extra fields.
-- Every schema has a `note` string. Put caveats there, and say so in `note` if a
-  requested result is unavailable.
-- Copy identifiers exactly as stored (full trace ids, task ids, order and
-  reservation ids). Report money in USD and durations in the unit the field
-  name states. Do not round more than the data needs.
+- Use the schema's free-text field, if it has one, for caveats, including
+  anything you could not determine from the data.
+- Copy identifiers exactly as stored, in full. Use the units the field names
+  state. Do not round more than the data needs.
 - If `submit_answer` returns validation errors, fix them and submit again.
   The first valid submission is final and ends the run, so verify before you
   submit. A run without a valid submission scores zero.
