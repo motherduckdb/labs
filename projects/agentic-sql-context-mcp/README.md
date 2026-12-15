@@ -118,6 +118,26 @@ uvx --from "git+https://github.com/motherduckdb/labs#subdirectory=projects/contr
     controllog-viz dashboard --source results --open -o dashboard.html
 ```
 
+### Model sweep
+
+`asm sweep` reruns the benchmark across the pinned models in `src/sweep.py`, holding the skill,
+guides, data, scorer and reasoning setting fixed. Per model: the 419 test questions (`--test-reps`,
+default 1) and the 26 template questions (`--template-reps`, default 5). Rerunning resumes;
+`--repair` reruns only questions that never reached the model (e.g. OpenRouter 402s).
+
+```bash
+uv run asm sweep --sweep-id 2026-12 --dry-run
+uv run asm sweep --sweep-id 2026-12-max --reasoning max --models thinkingmachines/inkling-2-small
+uv run asm sweep-report 2026-12        # writes results/sweep/2026-12/summary.csv
+```
+
+Raw per-question results stay local; `results/sweep/*/summary.csv` is the record. December 2026:
+
+- 26 template questions × 5 runs, 29 models, reasoning low: 12 were right every time, from Opus 4.8 on.
+- 419 test questions, 14 cheap models, low: GPT-6.1 Terra and GPT-6 Sol 419/419; the rest 93.6–98.6%.
+- 419 at max, 6 cheap models: Inkling 2 Small and GPT-5.6 Luna 99.9% over 3 runs each (~$7–8 per
+  1,000 questions); Qwen4 35B-A3B and Inkling 2 Mini 99.0% (1 run).
+
 ### Agentic Company benchmark profile
 
 The same evaluation loop can run the 40-question Agentic Company DABstep set. It reads the

@@ -755,7 +755,7 @@ async def _evaluate_loop(
 
             row = {
                 "task_id": tid, "level": q.get("level"), "split": split, "model": model,
-                "no_guides": no_guides,
+                "reasoning": reasoning, "no_guides": no_guides,
                 "question": q["question"], "guidelines": q.get("guidelines"),
                 "gold_answer": q.get("answer"), "predicted_answer": result.predicted_answer,
                 "predicted_sql": run.final_sql if run else None,
@@ -993,6 +993,121 @@ def summary(jsonl_path: Path) -> None:
                 str(r.get("reason") or r.get("correctness")),
             )
         console.print(miss_table)
+
+
+@cli.command()
+@click.option("--sweep-id", required=True, help="Folder under results/sweep/, e.g. 2026-12.")
+@click.option("--models", "model_ids", default=None,
+              help="Comma-separated pinned model ids from the registry in src/sweep.py.")
+@click.option("--test-reps", type=click.IntRange(min=0), default=1, show_default=True)
+@click.option("--template-reps", type=click.IntRange(min=0), default=5, show_default=True)
+@click.option("--reasoning", type=click.Choice(["low", "medium", "high", "max", "off"]),
+              default="low", show_default=True)
+@click.option("--concurrency", type=int, default=15, show_default=True,
+              help="Questions in parallel within one run.")
+@click.option("--parallel-runs", type=click.IntRange(min=1), default=2, show_default=True,
+              help="Runs (model × split × rep) in parallel. Total MCP sessions = this × concurrency.")
+@click.option("--smoke", is_flag=True, default=False,
+              help="One template question per model, to check every model works before spending.")
+@click.option("--repair", is_flag=True, default=False,
+              help="Rerun only the questions whose row is an infrastructure error "
+                   "(the model never answered) in already-complete runs.")
+@click.option("--dry-run", is_flag=True, default=False, help="Print the plan; run nothing.")
+def sweep(sweep_id: str, model_ids: str | None, test_reps: int, template_reps: int, reasoning: str, concurrency: int, parallel_runs: int,
+          smoke: bool, repair: bool, dry_run: bool) -> None:
+    """Run the same skill, guides and data across the model registry (resumable)."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from src import sweep as sw
+
+    try:
+        models = sw.select_models(model_ids)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    sweep_dir = sw.SWEEP_ROOT / sweep_id
+    runs = sw.plan_runs(sweep_dir, models, test_reps=test_reps,
+                        template_reps=template_reps, smoke=smoke)
+    if repair:
+        to_fix = [r for r in runs if sw.is_complete(r) and sw.errored_task_ids(r.out)]
+        console.print(f"{len(to_fix)} complete runs have errored questions")
+        if dry_run or not to_fix:
+            return
+        with ThreadPoolExecutor(max_workers=parallel_runs) as pool:
+            fixes = pool.map(
+                lambda r: sw.repair_one(r, reasoning=reasoning, concurrency=concurrency), to_fix)
+            for r, (before, after) in zip(to_fix, fixes):
+                console.print(f"{r.model.model_id} {r.split} r{r.rep}: "
+                              f"{before} errored → {after} still errored")
+        return
+    todo = [r for r in runs if not sw.is_complete(r)]
+
+    plan = Table(title=f"sweep {sweep_id} · reasoning={reasoning}", show_header=True)
+    for col in ("model", "split", "rep", "status"):
+        plan.add_column(col)
+    for r in runs:
+        plan.add_row(r.model.model_id, r.split, str(r.rep),
+                     "[dim]done[/dim]" if r not in todo else "to run")
+    console.print(plan)
+    console.print(f"{len(todo)} of {len(runs)} runs to go")
+    if dry_run or not todo:
+        return
+
+    failures: list[str] = []
+    with ThreadPoolExecutor(max_workers=parallel_runs) as pool:
+        futs = {pool.submit(sw.run_one, r, reasoning=reasoning, concurrency=concurrency): r
+                for r in todo}
+        for fut in as_completed(futs):
+            r = futs[fut]
+            code = fut.result()
+            rows = sw.count_rows(r.out)
+            errors = sw.count_errors(r.out)
+            ok = code == 0 and sw.is_complete(r)
+            mark = "[green]✓[/green]" if ok else "[red]✗[/red]"
+            console.print(f"{mark} {r.model.model_id} {r.split} r{r.rep}: "
+                          f"{rows}/{r.expected_rows} rows, {errors} errors (exit {code}) → {r.out}")
+            if not ok:
+                failures.append(f"{r.model.model_id} {r.split} r{r.rep} (log: "
+                                f"{r.out.with_suffix('.log')})")
+    if failures:
+        raise click.ClickException("incomplete runs; rerun to resume:\n  " + "\n  ".join(failures))
+
+
+@cli.command("sweep-report")
+@click.argument("sweep_id")
+def sweep_report(sweep_id: str) -> None:
+    """Aggregate a sweep into summary.csv and print it."""
+    from src import sweep as sw
+
+    sweep_dir = sw.SWEEP_ROOT / sweep_id
+    if not sweep_dir.is_dir():
+        raise click.ClickException(f"no sweep at {sweep_dir}")
+    rows = sw.build_report(sweep_dir)
+    if not rows:
+        raise click.ClickException(f"no results under {sweep_dir}")
+    csv_path = sw.write_report(sweep_dir, rows)
+
+    t = Table(title=f"sweep {sweep_id}", show_header=True)
+    cols = [("model", "label"), ("released", "released"), ("test acc", "test_accuracy"),
+            ("$/run", "test_cost_usd"), ("$/q", "cost_per_question"),
+            ("median s/q", "median_s_per_question"), ("tmpl acc", "template_accuracy_mean"),
+            ("same ans", "template_same_answer"), ("always ✓", "template_always_correct")]
+    for name, _ in cols:
+        t.add_column(name, justify="left" if name in ("model", "released") else "right")
+    pct_keys = {"test_accuracy", "template_accuracy_mean", "template_same_answer",
+                "template_always_correct"}
+    for r in rows:
+        cells = []
+        for _, key in cols:
+            v = r.get(key)
+            if v is None:
+                cells.append("—")
+            elif key in pct_keys:
+                cells.append(f"{v * 100:.1f}%")
+            else:
+                cells.append(str(v))
+        t.add_row(*cells)
+    console.print(t)
+    console.print(f"wrote {csv_path}")
 
 
 if __name__ == "__main__":

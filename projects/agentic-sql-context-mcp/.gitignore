@@ -10,3 +10,7 @@ results/controllog/
 
 # generated viz artifacts
 *.html
+# Sweep raw per-question results stay local; only summary.csv/summary.json are committed.
+results/sweep/**/*.jsonl
+results/sweep/**/*.log
+results/sweep/**/*.txt
