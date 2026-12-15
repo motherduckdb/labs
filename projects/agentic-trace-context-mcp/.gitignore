@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+*.db
+*.db.wal
+.DS_Store
+
+# Upstream harness (CC BY-NC-SA): cloned by `atm setup`, never committed.
+vendor/
+# Downloaded τ²-bench exports, cohort + answer key, fixture, local parquet.
+data/
+# Per-question results, controllog JSONL, review HTML.
+results/
+*.html

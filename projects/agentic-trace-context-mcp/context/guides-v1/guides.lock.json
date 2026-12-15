@@ -1,0 +1,53 @@
+{
+  "generated_for_prefix": "trace-query",
+  "guides": {
+    "01-start-here": {
+      "access": "user",
+      "title": "Start here - spans table model, core per-conversation query, top traps",
+      "topic": "trace-query/overview",
+      "uuid": "a213f4fa-e6f7-4575-bd7b-54f53c53e926"
+    },
+    "02-tools": {
+      "access": "user",
+      "title": "Tool calls, results, errors and retries",
+      "topic": "trace-query/tools",
+      "uuid": "3ad5d1dd-5389-42ef-9d69-a7ca9d2a59d9"
+    },
+    "03-conversations": {
+      "access": "user",
+      "title": "Conversation messages, text, turns, endings and human transfer",
+      "topic": "trace-query/conversations",
+      "uuid": "57377759-83a2-4dd0-ac6e-ffdd42882c34"
+    },
+    "04-spend": {
+      "access": "user",
+      "title": "Spend, cost and token attribution",
+      "topic": "trace-query/spend",
+      "uuid": "45a037f3-a4b5-4b0b-8caa-b1d081f486d6"
+    },
+    "05-timing": {
+      "access": "user",
+      "title": "Timing - conversation duration, latency, time to an event, time buckets",
+      "topic": "trace-query/timing",
+      "uuid": "2461ba82-2a64-40f7-aea7-f388f3d5bf8e"
+    },
+    "06-domain-airline": {
+      "access": "user",
+      "title": "Airline domain - tools, reservation fields, bookings, cancellations, refunds",
+      "topic": "trace-query/domains/airline",
+      "uuid": "56a776b7-f426-4341-b6fa-874887d69dfb"
+    },
+    "07-domain-retail": {
+      "access": "user",
+      "title": "Retail domain - tools, order fields, cancellations, returns, exchanges, refunds",
+      "topic": "trace-query/domains/retail",
+      "uuid": "97354730-0e57-48db-9507-410ee641cce0"
+    },
+    "08-domain-telecom": {
+      "access": "user",
+      "title": "Telecom domain - agent tools vs customer device tools, lines, bills, fixes",
+      "topic": "trace-query/domains/telecom",
+      "uuid": "e680626f-ad1a-470e-b66b-cd8e819dd68c"
+    }
+  }
+}
