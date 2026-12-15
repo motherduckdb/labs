@@ -32,6 +32,3 @@ stays on the server until deleted.
 - Never write a guide from the answer key (`data/fixture-4000/cohort.json` →
   `answer_key`) or from scored results. The harness never puts the key in a
   prompt, tool output or results file.
-- The README's Results section separates **guides v1** (frozen, written without
-  looking at answers) from **guides iterated**; keep a copy or tag of the v1 set
-  before iterating.

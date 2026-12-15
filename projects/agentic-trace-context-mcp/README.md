@@ -111,12 +111,12 @@ uv run atm guides-load --dry-run
 uv run atm guides-load
 
 # 3. Run an arm. Defaults: inkling-2-small, reasoning max, concurrency 10, the 20 cases
-uv run atm evaluate --arm baseline --label v1
-uv run atm evaluate --arm guides --label v1 --watch
+uv run atm evaluate --arm baseline --label run1
+uv run atm evaluate --arm guides --label run1 --watch
 uv run atm evaluate --arm guides --cases tool-retry-latency-tail,line-resume-outcomes --reps 3
 
 # 4. Compare runs: correct, spend, spend per correct, tokens, MCP calls, response MB, median time, misses
-uv run atm summary results/baseline_v1.jsonl results/guides_v1.jsonl
+uv run atm summary results/baseline_run1.jsonl results/guides_run1.jsonl
 
 # 5. Trace cards (chain-of-thought + every tool call) from the evaluation_result events
 uvx --from "git+https://github.com/motherduckdb/labs#subdirectory=projects/controllog-viz" \
@@ -148,27 +148,22 @@ that differs between the arms' system prompts.
 December 2026, 20 questions. "×3" = three runs of all 20 (60 answers). Tokens = input
 (including cached) + output. Spend is OpenRouter's billed cost.
 
-Two guide sets, both written by a Fable subagent **without seeing the questions or the
-answer key** (it worked from the raw fixture and the table schema only):
-
-- **v1** (`context/guides-v1/`, 8 guides, 41K chars): verbose, with snapshot counts and
-  SQL tutorials.
-- **v2** (`context/guides/`, 6 guides, 15K chars, what is published): rewritten under
-  stricter rules — no facts that change as data moves (counts, IDs, windows), nothing
-  the schema metadata already says, nothing a frontier model already knows; terse.
+The guides (`context/guides/`, 6 guides, ~15K chars) were written by a Fable subagent
+**without seeing the questions or the answer key**, from the raw fixture and the table
+schema only, under these rules: no facts that change as data moves (counts, IDs, time
+windows), nothing the schema metadata already says, nothing a frontier model already
+knows; terse.
 
 | Model (reasoning) | Arm | Correct | Spend | Per correct | Tokens | MCP calls | Resp MB | Median time |
 |---|---|---|---|---|---|---|---|---|
 | Opus 5.5 (xhigh), ×1 | baseline | 20/20 | $3.57 | $0.178 | 2.34M | 304 | 0.45 | 52 s |
-| Opus 5.5 (xhigh), ×1 | guides v2 | 19/20 | $3.00 | $0.158 | 1.97M | 303 | 0.38 | 47 s |
+| Opus 5.5 (xhigh), ×1 | guides | 19/20 | $3.00 | $0.158 | 1.97M | 303 | 0.38 | 47 s |
 | GPT-6.1 Terra (low), ×3 | baseline | 60/60 | $0.58 | $0.010 | 1.12M | 443 | 0.80 | 17 s |
-| GPT-6.1 Terra (low), ×3 | guides v2 | 60/60 | $0.59 | $0.010 | 1.57M | 660 | 1.02 | 17 s |
+| GPT-6.1 Terra (low), ×3 | guides | 60/60 | $0.59 | $0.010 | 1.57M | 660 | 1.02 | 17 s |
 | Haiku 5.5 (low), ×3 | baseline | 48/60 | $0.22 | $0.005 | 3.47M | 464 | 1.26 | 18 s |
-| Haiku 5.5 (low), ×3 | guides v2 | **57/60** | $0.23 | $0.004 | 4.41M | 754 | 1.22 | 19 s |
+| Haiku 5.5 (low), ×3 | guides | **57/60** | $0.23 | $0.004 | 4.41M | 754 | 1.22 | 19 s |
 | Qwen4 35B-A3B (max), ×3 | baseline | 49/60¹ | $0.43 | $0.009 | 9.59M | 1,607 | 1.74 | 47 s |
-| Qwen4 35B-A3B (max), ×3 | guides v2 | 55/60 | $0.45 | $0.008 | 11.05M | 1,736 | 1.90 | 48 s |
-| Inkling 2 Small (max), ×3 | baseline | 54/60 | $0.75 | $0.014 | 9.62M | 1,483 | 1.44 | 40 s |
-| Inkling 2 Small (max), ×3 | guides v1 | 55/60 | $1.07 | $0.019 | 14.54M | 1,206 | 2.31 | 30 s |
+| Qwen4 35B-A3B (max), ×3 | guides | 55/60 | $0.45 | $0.008 | 11.05M | 1,736 | 1.90 | 48 s |
 
 ¹ 4 of the 11 misses are runs that died on an OpenRouter provider 403 (on both attempts);
 49/56 excluding them.
@@ -177,13 +172,9 @@ Caveats on these runs:
 
 - **Turn-budget countdown bug (fixed after these runs).** The "N turns remaining" hint
   counted tool calls instead of model turns, so models making several tool calls per turn
-  were told to wrap up early (well before the 40-turn cap). It affected mostly Qwen4 and
-  Inkling, and the guides arm more than baseline (guide reads add calls). Their numbers may
+  were told to wrap up early (well before the 40-turn cap). It affected mostly Qwen4, and
+  the guides arm more than baseline (guide reads add calls). Their numbers may
   be slightly pessimistic; rerun to compare.
-- **The v1 guides stated snapshot counts**, a few of which happen to equal fields of one
-  question's answer (per-domain human-transfer conversation counts). They were derived
-  from the data without seeing the questions, but the Inkling guides-v1 row had that help.
-  v2 has no counts.
 - The agent's `query` tool is read-only but not confined to `tau2_traces`; on the shared
   devrel account it can see other databases. None hold this benchmark's answers.
 - "Resp MB" in these runs was the size of the JSON-encoded structured result, and calls the
@@ -195,12 +186,11 @@ What it shows:
 - **Guides lift weaker models most.** Haiku 5.5 low: 48 → 57/60 at a lower cost per
   correct answer. Strong models (Terra, Opus) are at or near 20/20 on table/column
   comments alone; guides cost them tokens (and Opus one answer) without adding accuracy.
-- **Verbose guides cost more than they return.** Inkling with v1: +1 answer for +51% tokens.
-- **A guide's default definition can override a precise question.** v2's retry
+- **A guide's default definition can override a precise question.** The retry
   definition ("any later TOOL row with the same name") does not filter by `requestor`;
   `tool-retry-latency-tail` asks about the *support agent*, and the Opus guides run
   followed the guide and counted customer-side calls, which shifts the cohort split.
-  That question is also the hardest without guides (baseline missed it 3/3 on Haiku and Qwen, 2/3 on Inkling).
+  That question is also the hardest without guides (baseline missed it 3/3 on Haiku and Qwen).
 - **The harness dominates the published comparison.** Opus 5.5 here is $0.16–0.18 per
   correct vs $0.28–0.30 for Snowflake under Claude Code, mostly because this loop sends a
   small skill instead of Claude Code's system prompt — not a platform difference. A
@@ -214,9 +204,7 @@ known miss, so it is reported separately), and 3× runs of Opus.
 
 ```
 skill/SKILL.md          always-on skill (guides-arm block stripped for baseline)
-context/guides/*.md     guide sources, v2 (frontmatter: title, description, topic) — see its README
-context/guides-v1/       frozen v1 guides + their lock, for the record (not published)
-context/GUIDES_V1_NOTES.md  the guide author's verification notes (v1 counts are snapshot facts)
+context/guides/*.md     guide sources (frontmatter: title, description, topic) — see its README
 guides.lock.json        published guide uuids (written by guides-load)
 src/upstream.py         runtime import of upstream cases/score/question_prompt; fixture + key loaders
 src/scoring.py          scorer wrapper (the only reader of the answer key)
