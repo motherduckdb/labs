@@ -126,8 +126,8 @@ uvx --from "git+https://github.com/motherduckdb/labs#subdirectory=projects/contr
 Each results row records: correct, model cost, prompt/cached/completion/reasoning
 tokens, model requests, MCP calls by tool, MCP response bytes, MCP errors and
 transport errors, schema rejections, wall time, retries (`flaky`), and the full
-tool-call trace. A run that fails outside the agent (an MCP transport flake) is
-retried once; spend from the failed attempt still counts. Each question has a
+tool-call trace. A run that raises any exception (an MCP transport flake, a provider
+error) is retried once from scratch; spend from the failed attempt still counts. Each question has a
 600 s deadline (upstream's) and a 40-turn cap.
 
 ## Arms in detail
@@ -170,8 +170,22 @@ answer key** (it worked from the raw fixture and the table schema only):
 | Inkling 2 Small (max), ×3 | baseline | 54/60 | $0.75 | $0.014 | 9.62M | 1,483 | 1.44 | 40 s |
 | Inkling 2 Small (max), ×3 | guides v1 | 55/60 | $1.07 | $0.019 | 14.54M | 1,206 | 2.31 | 30 s |
 
-¹ 4 of the 11 misses are OpenRouter provider 403s that failed their retry; 53/56 on
-questions that reached the model.
+¹ 4 of the 11 misses are runs that died on an OpenRouter provider 403 (on both attempts);
+49/56 excluding them.
+
+Caveats on these runs:
+
+- **Turn-budget countdown bug (fixed after these runs).** The "N turns remaining" hint
+  counted tool calls instead of model turns, so models making several tool calls per turn
+  were told to wrap up early (well before the 40-turn cap). It affected mostly Qwen4 and
+  Inkling, and the guides arm more than baseline (guide reads add calls). Their numbers may
+  be slightly pessimistic; rerun to compare.
+- **The v1 guides stated snapshot counts**, a few of which happen to equal fields of one
+  question's answer (per-domain human-transfer conversation counts). They were derived
+  from the data without seeing the questions, but the Inkling guides-v1 row had that help.
+  v2 has no counts.
+- The agent's `query` tool is read-only but not confined to `tau2_traces`; on the shared
+  devrel account it can see other databases. None hold this benchmark's answers.
 
 What it shows:
 
@@ -182,8 +196,8 @@ What it shows:
 - **A guide's default definition can override a precise question.** v2's retry
   definition ("any later TOOL row with the same name") does not filter by `requestor`;
   `tool-retry-latency-tail` asks about the *support agent*, and the Opus guides run
-  followed the guide and counted customer-side calls (38/43 split vs the correct 28/53).
-  That question is also the hardest without guides (missed 3/3 by Haiku, Qwen, Inkling).
+  followed the guide and counted customer-side calls, which shifts the cohort split.
+  That question is also the hardest without guides (baseline missed it 3/3 on Haiku and Qwen, 2/3 on Inkling).
 - **The harness dominates the published comparison.** Opus 5.5 here is $0.16–0.18 per
   correct vs $0.28–0.30 for Snowflake under Claude Code, mostly because this loop sends a
   small skill instead of Claude Code's system prompt — not a platform difference. A

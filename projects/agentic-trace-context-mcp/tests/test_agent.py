@@ -175,3 +175,23 @@ def test_tool_output_cap():
     assert agent._cap("x" * 10, cap=20) == "x" * 10
     capped = agent._cap("x" * 50, cap=20)
     assert capped.startswith("x" * 20) and "truncated: 30 more characters" in capped
+
+
+def test_turn_budget_counts_model_turns_not_tool_calls():
+    from agents.exceptions import MaxTurnsExceeded
+
+    from src.agent import Usage, _budget_suffix, _is_max_turns
+
+    usage = Usage()
+    usage.requests = 7  # requests from an earlier attempt are not this attempt's turns
+    state = RunState(schema=SCHEMA, max_turns=40, usage_ref=usage, requests_base=7)
+    for i in range(36):  # many tool calls in few model turns: no countdown yet
+        state.record({"tool": "query", "i": i})
+    usage.requests += 18
+    assert state.turns_used() == 18
+    assert _budget_suffix(state) == ""
+    usage.requests += 19  # 37 turns used -> 3 left
+    assert "3 turns remaining" in _budget_suffix(state)
+
+    assert _is_max_turns(MaxTurnsExceeded("Max turns (40) exceeded"))
+    assert not _is_max_turns(RuntimeError("Provider returned error: max_tokens is too large"))

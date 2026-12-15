@@ -44,6 +44,7 @@ from agents import (
     ToolsToFinalOutputResult,
     function_tool,
 )
+from agents.exceptions import MaxTurnsExceeded
 from agents.run import RunConfig
 from jsonschema import Draft202012Validator
 from openai import AsyncOpenAI
@@ -295,10 +296,19 @@ class RunState:
     submission_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     on_tool_call: Callable[[dict], None] | None = None
     max_turns: int = 40
+    # Model turns are counted from Usage.requests (what Runner's max_turns caps),
+    # relative to the start of the current attempt; set by run_agent.
+    usage_ref: Any = None
+    requests_base: int = 0
+
+    def turns_used(self) -> int:
+        if self.usage_ref is None:
+            return len(self.tool_calls)
+        return self.usage_ref.requests - self.requests_base
 
     def record(self, call: dict) -> None:
         self.tool_calls.append(call)
-        call.setdefault("turn", len(self.tool_calls))
+        call.setdefault("turn", self.turns_used())
         call.setdefault("max_turns", self.max_turns)
         if self.on_tool_call is not None:
             try:
@@ -328,7 +338,7 @@ _COUNTDOWN_THRESHOLD = 5
 
 
 def _budget_suffix(state: RunState) -> str:
-    remaining = state.max_turns - len(state.tool_calls)
+    remaining = state.max_turns - state.turns_used()
     if 0 < remaining <= _COUNTDOWN_THRESHOLD:
         return (
             f"\n\n[{remaining} turn{'s' if remaining != 1 else ''} remaining — "
@@ -643,8 +653,7 @@ _NUDGE = (
 
 
 def _is_max_turns(exc: BaseException) -> bool:
-    text = str(exc).lower()
-    return type(exc).__name__ == "MaxTurnsExceeded" or ("max" in text and "turn" in text)
+    return isinstance(exc, MaxTurnsExceeded)
 
 
 async def run_agent(
@@ -664,6 +673,8 @@ async def run_agent(
     `state` are owned by the caller so spend and submissions survive a timeout
     or a retried transport failure. Safe to call concurrently with one provider."""
     state.max_turns = max_turns
+    state.usage_ref = usage
+    state.requests_base = usage.requests
     agent = Agent(
         name=AGENT_NAME,
         instructions=system_prompt,
@@ -690,11 +701,11 @@ async def run_agent(
             not state.submitted
             and not hit_limit
             and result is not None
-            and len(state.tool_calls) < max_turns
+            and state.turns_used() < max_turns
         ):
             try:
                 follow_up = result.to_input_list() + [{"role": "user", "content": _NUDGE}]
-                remaining = max(2, max_turns - len(state.tool_calls))
+                remaining = max(2, max_turns - state.turns_used())
                 result = await Runner.run(agent, follow_up, run_config=run_config, max_turns=remaining)
                 raw_output = str(getattr(result, "final_output", "") or "")
             except Exception as e:
