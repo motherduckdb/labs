@@ -1,5 +1,5 @@
 model_id,label,lineage,model_class,active_b,total_b,released,test_runs,test_n,test_correct,test_accuracy,test_errors,test_repaired,test_cost_usd,cost_per_question,cost_per_correct,median_s_per_question,p90_s_per_question,avg_tool_calls,avg_prompt_tokens,avg_completion_tokens,template_reps,template_errors,template_repaired,template_accuracy_mean,template_accuracy_min,template_same_answer,template_always_correct
-openai/gpt-5.6-luna,GPT-5.6 Luna,openai,Luna,,,2026-07-09,1,419,419.0,1.0,0,0,3.48,0.0083,0.0083,33.4,54.2,20.7,85419,3193,5,0,0,1.0,1.0,1.0,1.0
+openai/gpt-5.6-luna,GPT-5.6 Luna,openai,Luna,,,2026-07-09,3,419,418.7,0.9992,0,0,3.43,0.00819,0.0082,32.6,49.4,20.6,84296,3141,5,0,0,1.0,1.0,1.0,1.0
 openai/gpt-6-luna,GPT-6 Luna,openai,Luna,,,2026-09-22,1,419,411.0,0.9809,0,3,1.62,0.00386,0.00394,36.4,58.8,19.0,80440,3587,5,0,0,0.9923,0.9615,0.9615,0.9615
 anthropic/claude-haiku-5.5,Haiku 5.5,anthropic,Haiku,,,2026-10-07,1,419,418.0,0.9976,0,0,6.29,0.01501,0.01504,71.7,160.0,24.9,219600,20258,5,0,0,1.0,1.0,1.0,1.0
 thinkingmachines/inkling-2-small,Inkling 2 Small,open,M,17,594,2026-11-09,3,419,418.7,0.9992,0,0,2.97,0.00709,0.0071,23.7,47.4,12.1,99118,2903,5,0,0,1.0,1.0,1.0,1.0

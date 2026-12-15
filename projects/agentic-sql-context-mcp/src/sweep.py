@@ -1,18 +1,9 @@
-"""Model sweep: the same skill, guides, data and question set, run across many models.
+"""Model sweep: the same skill, guides, data, scorer and reasoning setting across models.
 
-Everything an `asm evaluate` run depends on except the model is held fixed: the
-always-on skill (`skill/SKILL.md`), the semantic layer (the guides pinned in
-`guides.lock.json`), the MotherDuck database, the scorer, the reasoning setting
-and the question set. A sweep runs, for each model:
+Each run is an `asm evaluate` subprocess; a results file that already holds every
+question is skipped, so a sweep resumes where it stopped.
 
-- the 419-question held-out test split `test_reps` times (accuracy, cost, speed), and
-- the 26 template representatives `template_reps` times (answer consistency across
-  repeated runs of the same question).
-
-Each run is an ordinary `asm evaluate` subprocess, so a sweep is resumable: a
-results file that already holds every question is skipped.
-
-Layout: results/sweep/<sweep_id>/<model-slug>/{test_r1,templates_r1..rN}.jsonl
+Layout: results/sweep/<sweep_id>/<model-slug>/{test_r1..,templates_r1..}.jsonl
 """
 
 from __future__ import annotations
@@ -34,40 +25,27 @@ SPLIT_SIZES = {"test": 419, "templates": 26}
 
 @dataclass(frozen=True)
 class SweepModel:
-    model_id: str  # pinned OpenRouter id, never a floating ~…-latest alias
+    model_id: str  # pinned OpenRouter id
     label: str
     lineage: str  # anthropic | openai | open
-    released: str  # OpenRouter listing date, YYYY-MM-DD
-    model_class: str  # tier within the lineage; for open models, an active-parameter bucket
-    active_b: float | None = None  # open models: active parameters per token, billions
-    total_b: float | None = None  # open models: total parameters, billions (None = unpublished)
+    released: str  # OpenRouter listing date
+    model_class: str  # tier; for open models, a bucket of active parameters
+    active_b: float | None = None  # open models: active / total parameters, billions
+    total_b: float | None = None
 
     @property
     def slug(self) -> str:
         return self.model_id.replace("/", "__")
 
 
-# Open-model size classes by ACTIVE parameters per token (all of a dense model's,
-# the routed + shared experts in use for a MoE): what drives serving cost and speed.
-OPEN_CLASSES = (("XL", 35), ("L", 20), ("M", 10), ("S", 0))
-CLASS_ORDER = {
-    "anthropic": ("Fable", "Opus", "Sonnet", "Haiku"),
-    "openai": ("Astra", "Sol", "Terra", "Luna"),
-    "open": ("XL", "L", "M", "S"),
-}
-
-
-def open_class(active_b: float) -> str:
-    return next(name for name, floor in OPEN_CLASSES if active_b >= floor)
-
-
 def _open(model_id, label, released, active_b, total_b, model_class=None):
-    return SweepModel(model_id, label, "open", released,
-                      model_class or open_class(active_b), active_b, total_b)
+    # Open models are classed by active parameters, which drive serving cost and speed.
+    if model_class is None:
+        model_class = next(c for c, floor in (("XL", 35), ("L", 20), ("M", 10), ("S", 0))
+                           if active_b >= floor)
+    return SweepModel(model_id, label, "open", released, model_class, active_b, total_b)
 
 
-# Pinned model ids. The release date is when OpenRouter listed the model, used to
-# order the over-time charts. Everything listed since Opus 4.8 (2026-05-27).
 MODELS: tuple[SweepModel, ...] = (
     # Anthropic: Fable / Opus / Sonnet / Haiku
     SweepModel("anthropic/claude-opus-4.8", "Opus 4.8", "anthropic", "2026-05-27", "Opus"),
@@ -91,22 +69,15 @@ MODELS: tuple[SweepModel, ...] = (
     SweepModel("openai/gpt-6.2-sol", "GPT-6.2 Sol", "openai", "2026-11-17", "Sol"),
     SweepModel("openai/gpt-6.2-astra", "GPT-6.2 Astra", "openai", "2026-11-17", "Astra"),
     SweepModel("openai/gpt-6.3-astra", "GPT-6.3 Astra", "openai", "2026-12-11", "Astra"),
-    # Open-weight (Z.ai GLM, Thinking Machines Inkling, Qwen), by active parameters.
-    # Active/total from the OpenRouter listing or the model name; GLM active counts are
-    # computed from the Hugging Face config.json (attention + 8 routed + 1 shared expert
-    # per MoE layer + dense layers + output head), which reproduces GLM's published
-    # totals to within 1-3%.
+    # Open-weight. GLM active counts are computed from the Hugging Face config.json.
     _open("z-ai/glm-5.2", "GLM-5.2", "2026-06-16", 41, 753),
     _open("thinkingmachines/inkling-small", "Inkling Small", "2026-07-30", 12, 266),
     _open("z-ai/glm-5.3", "GLM-5.3", "2026-08-18", 41, 753),
     _open("z-ai/glm-5.3-flash", "GLM-5.3 Flash", "2026-08-26", 16, 321),
     _open("qwen/qwen3.8-27b", "Qwen3.8 27B", "2026-08-14", 27.8, 27.8),  # dense
-    # Served only by Alibaba/Featherless on OpenRouter: needs Alibaba in the account's
-    # allowed providers. Left out of the 2026-12 sweep with --exclude. Size unpublished.
-    _open("qwen/qwen3.8-flash", "Qwen3.8 Flash", "2026-08-26", None, None, "M"),
     _open("thinkingmachines/inkling-2-small", "Inkling 2 Small", "2026-11-09", 17, 594),
     _open("thinkingmachines/inkling-2-mini", "Inkling 2 Mini", "2026-11-20", 3.4, 26.4),
-    # Size unpublished (gated weights); Z.ai's flagship, so placed with GLM-5.3 in XL.
+    # Size unpublished; Z.ai's flagship, so XL.
     _open("z-ai/glm-5.4", "GLM-5.4", "2026-12-01", None, None, "XL"),
     _open("qwen/qwen4-35b-a3b", "Qwen4 35B-A3B", "2026-12-03", 3, 35),
 )
@@ -114,25 +85,14 @@ MODELS: tuple[SweepModel, ...] = (
 BY_ID = {m.model_id: m for m in MODELS}
 
 
-def select_models(
-    model_ids: str | None, lineage: str | None, exclude: str | None = None
-) -> list[SweepModel]:
-    chosen = list(MODELS)
-    if exclude:
-        dropped = [s.strip() for s in exclude.split(",") if s.strip()]
-        unknown = [d for d in dropped if d not in BY_ID]
-        if unknown:
-            raise ValueError(f"not in the sweep registry: {unknown}")
-        chosen = [m for m in chosen if m.model_id not in dropped]
-    if lineage:
-        chosen = [m for m in chosen if m.lineage == lineage]
-    if model_ids:
-        wanted = [s.strip() for s in model_ids.split(",") if s.strip()]
-        unknown = [w for w in wanted if w not in BY_ID]
-        if unknown:
-            raise ValueError(f"not in the sweep registry: {unknown}")
-        chosen = [m for m in chosen if m.model_id in wanted]
-    return chosen
+def select_models(model_ids: str | None) -> list[SweepModel]:
+    if not model_ids:
+        return list(MODELS)
+    wanted = [s.strip() for s in model_ids.split(",") if s.strip()]
+    unknown = [w for w in wanted if w not in BY_ID]
+    if unknown:
+        raise ValueError(f"not in the sweep registry: {unknown}")
+    return [m for m in MODELS if m.model_id in wanted]
 
 
 @dataclass(frozen=True)
@@ -184,9 +144,7 @@ def count_errors(path: Path) -> int:
 
 
 def is_complete(run: RunSpec) -> bool:
-    """Every question has a row, and not every row is an error. A run where every
-    question errored (a model the account cannot reach, a bad key) is a failed run,
-    not a result, so it is rerun. Scattered errors (MCP flakes) are kept as results."""
+    """Every question has a row and not every row errored (an all-error run is rerun)."""
     rows = count_rows(run.out)
     return rows >= run.expected_rows and count_errors(run.out) < rows
 
@@ -226,12 +184,8 @@ def errored_task_ids(path: Path) -> list[str]:
 
 
 def repair_one(run: RunSpec, *, reasoning: str, concurrency: int) -> tuple[int, int]:
-    """Rerun only the questions in `run.out` whose row is an infrastructure error
-    (an exception before or during the agent loop, e.g. OpenRouter 402/429 or an
-    MCP transport flake: the model never answered), and swap in the new rows.
-
-    A row is replaced only when its rerun has no error, so a question that keeps
-    failing stays visibly an error. Returns (errored before, still errored after)."""
+    """Rerun the questions whose row is an infrastructure error (the model never
+    answered) and swap in clean reruns. Returns (errored before, still errored after)."""
     ids = errored_task_ids(run.out)
     if not ids:
         return 0, 0
@@ -256,11 +210,6 @@ def repair_one(run: RunSpec, *, reasoning: str, concurrency: int) -> tuple[int, 
     return len(ids), len(errored_task_ids(run.out))
 
 
-# ---------------------------------------------------------------------------
-# Report
-# ---------------------------------------------------------------------------
-
-
 def _load(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
@@ -273,8 +222,7 @@ def _pct(xs: list[float], q: float) -> float:
 
 
 def summarize_model(mdir: Path) -> dict | None:
-    """Aggregate one model's runs. Returns None when the model has no test run."""
-    # Only the runs themselves: test_r1.jsonl, not test_r1.repair.jsonl or other side files.
+    """Aggregate one model's runs (not .repair/.part side files)."""
     run_file = re.compile(r"^(test|templates)_r\d+\.jsonl$")
     test_files = sorted(f for f in mdir.glob("test_r*.jsonl") if run_file.match(f.name))
     tmpl_files = sorted(f for f in mdir.glob("templates_r*.jsonl") if run_file.match(f.name))
@@ -336,12 +284,10 @@ def summarize_model(mdir: Path) -> dict | None:
                 1 for rows in reps for r in rows if r.get("repaired_from_error")),
             template_accuracy_mean=round(statistics.mean(accs), 4),
             template_accuracy_min=round(min(accs), 4),
-            # Same answer every time, whether right or wrong.
             template_same_answer=round(
                 sum(1 for rs in full.values()
                     if len({str(r.get("predicted_answer")) for r in rs}) == 1)
                 / max(len(full), 1), 4),
-            # Right every time.
             template_always_correct=round(
                 sum(1 for rs in full.values() if all(r.get("is_correct") for r in rs))
                 / max(len(full), 1), 4),
@@ -357,9 +303,8 @@ def build_report(sweep_dir: Path) -> list[dict]:
     return rows
 
 
-def write_report(sweep_dir: Path, rows: list[dict]) -> tuple[Path, Path]:
+def write_report(sweep_dir: Path, rows: list[dict]) -> Path:
     csv_path = sweep_dir / "summary.csv"
-    json_path = sweep_dir / "summary.json"
     fields: list[str] = []
     for r in rows:
         fields += [k for k in r if k not in fields]
@@ -367,5 +312,4 @@ def write_report(sweep_dir: Path, rows: list[dict]) -> tuple[Path, Path]:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
-    json_path.write_text(json.dumps(rows, indent=2) + "\n")
-    return csv_path, json_path
+    return csv_path

@@ -118,43 +118,25 @@ uvx --from "git+https://github.com/motherduckdb/labs#subdirectory=projects/contr
     controllog-viz dashboard --source results --open -o dashboard.html
 ```
 
-### Model sweep (performance over time)
+### Model sweep
 
-`asm sweep` reruns the same skill, guides (`guides.lock.json`), MotherDuck data, scorer and
-reasoning setting across a registry of pinned model ids in `src/sweep.py` (the Anthropic lineage
-since Opus 4.8, the latest OpenAI models, and cheap open-weight models). Only the model changes.
-Every model runs the same two question sets: the 26 template questions (one per DABStep
-template, `train_ids` in `data/split.json`) 5 times, for accuracy and answer consistency, and the
-419-question held-out test split once, for accuracy, cost and speed. Runs are ordinary `asm evaluate` subprocesses;
-a results file that already holds every question is skipped, so rerunning resumes.
+`asm sweep` reruns the benchmark across the pinned models in `src/sweep.py`, holding the skill,
+guides, data, scorer and reasoning setting fixed. Per model: the 419 test questions (`--test-reps`,
+default 1) and the 26 template questions (`--template-reps`, default 5). Rerunning resumes;
+`--repair` reruns only questions that never reached the model (e.g. OpenRouter 402s).
 
 ```bash
-uv run asm sweep --sweep-id 2026-12 --dry-run          # the plan
-uv run asm sweep --sweep-id 2026-12-smoke --smoke      # one question per model
-uv run asm sweep --sweep-id 2026-12 --lineage anthropic
-uv run asm sweep-report 2026-12                        # summary.csv / summary.json
+uv run asm sweep --sweep-id 2026-12 --dry-run
+uv run asm sweep --sweep-id 2026-12-max --reasoning max --models thinkingmachines/inkling-2-small
+uv run asm sweep-report 2026-12        # writes results/sweep/2026-12/summary.csv
 ```
 
-The report gives, per model: test accuracy, $ per run, per question and per correct answer,
-median and p90 seconds per question, and two consistency measures over the template reps
-(the share of questions with the same answer every time, and the share answered correctly every time).
+Raw per-question results stay local; `results/sweep/*/summary.csv` is the record. December 2026:
 
-`--reasoning max` with its own `--sweep-id` repeats a sweep at another effort level. `--repair`
-reruns only questions that failed before reaching the model (OpenRouter 402/403s and the like).
-Raw per-question JSONL stays local; the committed `results/sweep/<id>/summary.{csv,json}` are the record.
-
-**December 2026 run** (`results/sweep/2026-12`, reasoning low; `2026-12-max`, reasoning max):
-
-- All 29 models ran the 26 template questions 5 times. 12 were correct on every question of
-  every run, starting with Opus 4.8; accuracy was already saturated in May 2026.
-- The 419-question test split ran on the 14 cheap models that got 26/26 at least once (the
-  expensive perfect scorers were left out on cost). At low, GPT-6.1 Terra and GPT-6 Sol scored
-  419/419; the small models landed at 93.6–98.6%.
-- At max, six cheap models gained: Inkling 2 Small scored 419, 419 and 418 over three runs (about $7
-  per 1,000 questions) and GPT-5.6 Luna 419/419 in one run (about $8), Qwen4 35B-A3B and Inkling 2 Mini 99.0%. Haiku 5.5 gained one question for
-  5× the cost; GPT-6 Luna barely moved.
-- Not every model got every run: Qwen3.8 Flash is served only by providers the account does not
-  allow, and the 419-question set at max ran once per model.
+- 26 template questions × 5 runs, 29 models, reasoning low: 12 were right every time, from Opus 4.8 on.
+- 419 test questions, 14 cheap models, low: GPT-6.1 Terra and GPT-6 Sol 419/419; the rest 93.6–98.6%.
+- 419 at max, 6 cheap models: Inkling 2 Small and GPT-5.6 Luna 99.9% over 3 runs each (~$7–8 per
+  1,000 questions); Qwen4 35B-A3B and Inkling 2 Mini 99.0% (1 run).
 
 ### Agentic Company benchmark profile
 

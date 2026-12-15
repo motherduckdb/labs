@@ -25,8 +25,7 @@ def test_registry_ids_are_pinned_and_unique():
 
 def test_select_models_rejects_unknown():
     with pytest.raises(ValueError):
-        sw.select_models("anthropic/not-a-model", None)
-    assert {m.lineage for m in sw.select_models(None, "open")} == {"open"}
+        sw.select_models("anthropic/not-a-model")
 
 
 def test_plan_and_completion(tmp_path):
@@ -81,17 +80,11 @@ def test_repair_merges_only_clean_reruns(tmp_path, monkeypatch):
     assert rows[2]["error"]  # still failing: left visible as an error
 
 
-def test_summarize_model_ignores_repair_and_part_files(tmp_path):
-    from src.sweep import summarize_model
-
-    def write(name, rows):
-        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
-
-    base = {"model": "x/y", "cost_usd": 0.01, "elapsed_s": 1.0, "n_tool_calls": 1, "error": None}
-    write("templates_r1.jsonl", [dict(base, task_id="1", is_correct=False), dict(base, task_id="2", is_correct=True)])
-    write("templates_r2.jsonl", [dict(base, task_id="1", is_correct=True), dict(base, task_id="2", is_correct=True)])
-    write("templates_r1.repair.jsonl", [dict(base, task_id="1", is_correct=True)])
-    write("test_r1.part1.jsonl", [dict(base, task_id="9", is_correct=True)])
-    s = summarize_model(tmp_path)
-    assert s["template_reps"] == 2
+def test_summarize_model_ignores_side_files(tmp_path):
+    _write(tmp_path / "templates_r1.jsonl", [_row("1", False, "a"), _row("2", True, "b")])
+    _write(tmp_path / "templates_r2.jsonl", [_row("1", True, "a"), _row("2", True, "b")])
+    _write(tmp_path / "templates_r1.repair.jsonl", [_row("1", True, "a")])
+    _write(tmp_path / "test_r1.part1.jsonl", [_row("9", True, "z")])
+    s = sw.summarize_model(tmp_path)
+    assert s["template_reps"] == 2 and "test_runs" not in s
     assert s["template_always_correct"] == 0.5

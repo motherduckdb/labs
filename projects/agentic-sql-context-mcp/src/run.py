@@ -51,7 +51,6 @@ MODEL_ALIASES = {
     "sonnet": "anthropic/claude-sonnet-4.6",
     "haiku": "anthropic/claude-haiku-4.5",
     "gemini": "google/gemini-3-flash-preview",
-    "gemini-3.8": "google/gemini-3.8-flash",
     "gpt": "openai/gpt-5.5",
     "luna": "openai/gpt-5.6-luna",
 }
@@ -310,7 +309,7 @@ def _correctness_mark(c: str) -> str:
 )
 @click.option("--split", type=click.Choice(["templates", "test", "all"]), default=None,
               help="DABstep: templates/test/all. Agentic Company: all (default).")
-@click.option("--model", default="gemini", help="OpenRouter model id or alias: gemini, gemini-3.8, opus, sonnet, haiku, gpt, luna")
+@click.option("--model", default="gemini", help="OpenRouter model id or alias: gemini, opus, sonnet, haiku, gpt")
 @click.option("--database", default=None, help="MotherDuck database to query (read-only).")
 @click.option(
     "--questions-jsonl",
@@ -1000,8 +999,6 @@ def summary(jsonl_path: Path) -> None:
 @click.option("--sweep-id", required=True, help="Folder under results/sweep/, e.g. 2026-12.")
 @click.option("--models", "model_ids", default=None,
               help="Comma-separated pinned model ids from the registry in src/sweep.py.")
-@click.option("--lineage", type=click.Choice(["anthropic", "openai", "open"]), default=None)
-@click.option("--exclude", default=None, help="Comma-separated model ids to leave out.")
 @click.option("--test-reps", type=click.IntRange(min=0), default=1, show_default=True)
 @click.option("--template-reps", type=click.IntRange(min=0), default=5, show_default=True)
 @click.option("--reasoning", type=click.Choice(["low", "medium", "high", "max", "off"]),
@@ -1016,9 +1013,7 @@ def summary(jsonl_path: Path) -> None:
               help="Rerun only the questions whose row is an infrastructure error "
                    "(the model never answered) in already-complete runs.")
 @click.option("--dry-run", is_flag=True, default=False, help="Print the plan; run nothing.")
-def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: str | None,
-          test_reps: int,
-          template_reps: int, reasoning: str, concurrency: int, parallel_runs: int,
+def sweep(sweep_id: str, model_ids: str | None, test_reps: int, template_reps: int, reasoning: str, concurrency: int, parallel_runs: int,
           smoke: bool, repair: bool, dry_run: bool) -> None:
     """Run the same skill, guides and data across the model registry (resumable)."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1026,7 +1021,7 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: st
     from src import sweep as sw
 
     try:
-        models = sw.select_models(model_ids, lineage, exclude)
+        models = sw.select_models(model_ids)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
     sweep_dir = sw.SWEEP_ROOT / sweep_id
@@ -1034,18 +1029,14 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: st
                         template_reps=template_reps, smoke=smoke)
     if repair:
         to_fix = [r for r in runs if sw.is_complete(r) and sw.errored_task_ids(r.out)]
-        console.print(f"{len(to_fix)} complete runs have errored questions"
-                      + (f" ({sum(len(sw.errored_task_ids(r.out)) for r in to_fix)} questions)"
-                         if to_fix else ""))
+        console.print(f"{len(to_fix)} complete runs have errored questions")
         if dry_run or not to_fix:
             return
-        from concurrent.futures import ThreadPoolExecutor as _Pool
-        with _Pool(max_workers=parallel_runs) as pool:
-            for r, (before, after) in zip(to_fix, pool.map(
-                    lambda r: sw.repair_one(r, reasoning=reasoning, concurrency=concurrency),
-                    to_fix)):
-                mark = "[green]✓[/green]" if after == 0 else "[yellow]![/yellow]"
-                console.print(f"{mark} {r.model.model_id} {r.split} r{r.rep}: "
+        with ThreadPoolExecutor(max_workers=parallel_runs) as pool:
+            fixes = pool.map(
+                lambda r: sw.repair_one(r, reasoning=reasoning, concurrency=concurrency), to_fix)
+            for r, (before, after) in zip(to_fix, fixes):
+                console.print(f"{r.model.model_id} {r.split} r{r.rep}: "
                               f"{before} errored → {after} still errored")
         return
     todo = [r for r in runs if not sw.is_complete(r)]
@@ -1084,7 +1075,7 @@ def sweep(sweep_id: str, model_ids: str | None, lineage: str | None, exclude: st
 @cli.command("sweep-report")
 @click.argument("sweep_id")
 def sweep_report(sweep_id: str) -> None:
-    """Aggregate a sweep into summary.csv / summary.json and print it."""
+    """Aggregate a sweep into summary.csv and print it."""
     from src import sweep as sw
 
     sweep_dir = sw.SWEEP_ROOT / sweep_id
@@ -1093,7 +1084,7 @@ def sweep_report(sweep_id: str) -> None:
     rows = sw.build_report(sweep_dir)
     if not rows:
         raise click.ClickException(f"no results under {sweep_dir}")
-    csv_path, json_path = sw.write_report(sweep_dir, rows)
+    csv_path = sw.write_report(sweep_dir, rows)
 
     t = Table(title=f"sweep {sweep_id}", show_header=True)
     cols = [("model", "label"), ("released", "released"), ("test acc", "test_accuracy"),
@@ -1116,7 +1107,7 @@ def sweep_report(sweep_id: str) -> None:
                 cells.append(str(v))
         t.add_row(*cells)
     console.print(t)
-    console.print(f"wrote {csv_path} and {json_path}")
+    console.print(f"wrote {csv_path}")
 
 
 if __name__ == "__main__":
