@@ -60,6 +60,7 @@ O2C_OWNER_MODULES = frozenset(
         Path("erp/order_to_cash_accounting.py"),
         Path("erp/order_to_cash_cancellations.py"),
         Path("erp/order_to_cash_chargebacks.py"),
+        Path("erp/order_to_cash_commands.py"),
         Path("erp/order_to_cash_customer_effects.py"),
         Path("erp/order_to_cash_daily.py"),
         Path("erp/order_to_cash_fulfillment.py"),
@@ -85,12 +86,15 @@ ERP_ROLE_SURFACE_MODULES = frozenset(
         Path("agents/dashboard_product.py"),
         Path("agents/dashboard_sales.py"),
         Path("agents/dashboard_supply_chain.py"),
+        Path("agents/dashboard_supply_chain_template.py"),
         Path("agents/dashboard_warehouse.py"),
         Path("agents/cadence_nudges.py"),
         Path("agents/ceo_actions.py"),
         Path("agents/ceo_schemas.py"),
         Path("agents/department_plans.py"),
         Path("agents/department_apply.py"),
+        Path("agents/department_drafts.py"),
+        Path("agents/department_preflight.py"),
         Path("agents/department_replay.py"),
         Path("agents/department_recording.py"),
         Path("agents/departments.py"),
@@ -197,6 +201,7 @@ def test_agents_do_not_mutate_erp_master_data_directly() -> None:
     )
     offenders: dict[str, list[str]] = {}
     for relative_module in (
+        Path("agents/department_preflight.py"),
         Path("agents/departments.py"),
         Path("agents/dm.py"),
         Path("agents/sales_actions.py"),
