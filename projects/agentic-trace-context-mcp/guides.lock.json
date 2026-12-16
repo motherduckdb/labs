@@ -1,0 +1,41 @@
+{
+  "generated_for_prefix": "trace-query",
+  "guides": {
+    "01-start-here": {
+      "access": "user",
+      "title": "Start here - what each span is, JSON key paths, spend, ordering, timing",
+      "topic": "trace-query/overview",
+      "uuid": "a213f4fa-e6f7-4575-bd7b-54f53c53e926"
+    },
+    "02-tools": {
+      "access": "user",
+      "title": "Tool calls - linking to results, error marking, retries",
+      "topic": "trace-query/tools",
+      "uuid": "3ad5d1dd-5389-42ef-9d69-a7ca9d2a59d9"
+    },
+    "03-conversations": {
+      "access": "user",
+      "title": "Conversations - message text, ending markers, human transfer, agent-only traces",
+      "topic": "trace-query/conversations",
+      "uuid": "57377759-83a2-4dd0-ac6e-ffdd42882c34"
+    },
+    "06-domain-airline": {
+      "access": "user",
+      "title": "Airline domain - tools, reservation fields, refund sign convention",
+      "topic": "trace-query/domains/airline",
+      "uuid": "56a776b7-f426-4341-b6fa-874887d69dfb"
+    },
+    "07-domain-retail": {
+      "access": "user",
+      "title": "Retail domain - tools, order fields, cancel/return/exchange, refund convention",
+      "topic": "trace-query/domains/retail",
+      "uuid": "97354730-0e57-48db-9507-410ee641cce0"
+    },
+    "08-domain-telecom": {
+      "access": "user",
+      "title": "Telecom domain - agent tools vs customer phone tools, task_id format, result text",
+      "topic": "trace-query/domains/telecom",
+      "uuid": "e680626f-ad1a-470e-b66b-cd8e819dd68c"
+    }
+  }
+}
