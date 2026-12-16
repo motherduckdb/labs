@@ -1,0 +1,36 @@
+[project]
+name = "agentic-company"
+version = "0.1.0"
+description = "Turn-based business simulation generating a realistic DuckDB dataset"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=1.1,<1.5.5",
+    "openai>=1.60",
+    "pydantic>=2.9",
+    "typer>=0.15",
+    "jinja2>=3.1",
+    # DuckDB's binding probes for pandas on every converted parameter, and a
+    # failed import is not cached, so bulk writes are much slower without it.
+    "pandas>=2.2",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+sim = "agentic_company.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_company"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "action_surface_acceptance: fast deterministic coverage of material exception actions, ERP outcomes, briefing feedback, and replay integrity",
+]

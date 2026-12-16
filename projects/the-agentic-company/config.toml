@@ -1,0 +1,103 @@
+seed = 20260727
+
+[pacing]
+days_per_tick = 1
+
+[openrouter]
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+# OpenRouter model slugs, one per agent role. The live 2026-06-08 recovery proved
+# Luna's structured decisions across every weekly role, so it is the runtime
+# default. The department roles run at low reasoning effort; the CEO and DM get
+# more because they arbitrate and build the world.
+[models]
+ceo = "openai/gpt-5.6-luna"
+sales = "openai/gpt-5.6-luna"
+product = "openai/gpt-5.6-luna"
+marketing = "openai/gpt-5.6-luna"
+supply_chain = "openai/gpt-5.6-luna"
+warehouse = "openai/gpt-5.6-luna"
+finance = "openai/gpt-5.6-luna"
+dm = "openai/gpt-5.6-luna"
+
+[models.reasoning]
+ceo = "high"
+sales = "low"
+product = "low"
+marketing = "low"
+supply_chain = "low"
+warehouse = "low"
+finance = "low"
+dm = "high"
+
+# The company agent layer. On by default — this simulation is the agents.
+# Pass `sim tick --no-agents` (or set false) for rules-only physics dev runs.
+[agents]
+enabled = true
+max_attempts = 3
+# Maximum number of independent department drafts sent concurrently.
+# Set to 1 to preserve the historical serial behavior.
+max_parallel_calls = 3
+# Completion cap must leave room for Luna's reasoning tokens plus the largest
+# decision payload (SupplyPlan).
+# 8000 caused empty-content failures on supply_chain/weekly.
+max_output_tokens = 16000
+request_timeout_s = 180.0
+# "halt" stops the line on any agent-phase failure: the day is rolled back,
+# `sim tick` exits non-zero naming the role and the cause, and re-running it
+# resumes from that same day. "degrade" is the dev-only alternative — it carries
+# on with the previous period's levers, which produces a full set of rows that
+# is indistinguishable from a healthy day in the published data.
+on_error = "halt"
+
+[motherduck]
+database = "agentic_company"
+
+# Open-to-buy. Supply Chain spends the monthly inventory budget without asking;
+# a buy only goes back to Finance if it exceeds the per-PO delegated authority or
+# carries an air-freight premium above the limit.
+#
+# Calibrated against what the reference company actually buys: routine POs run
+# a median of ~$286k and a p90 of ~$651k. Thresholds below that distribution
+# would make every routine replenishment an exception, which defeats the point.
+#
+# `otb_mode = "advisory"` runs the envelope as a signal rather than a control:
+# demand drives the buying, an overrun is recorded instead of refused, and the
+# only things that stop a purchase are the deposit the company can pay and the
+# aggregate exposure it can carry. That makes funding the pipeline Finance's job
+# rather than something a budget number can answer, which is the point — a run
+# where a $100k open-to-buy starved a company through a demand boom is a Finance
+# failure the binding mode hides behind a policy rejection. Set "binding" for the
+# classic budget control.
+[purchasing]
+otb_mode = "advisory"
+default_monthly_otb = 2500000.0
+po_authority_limit = 750000.0
+air_expedite_limit = 50000.0
+board_escalation_multiple = 3.0
+request_max_age_days = 45
+auto_request_max_age_days = 14
+exposure_revenue_multiple = 12.0
+exposure_horizon_days = 30
+exposure_override_tolerance = 0.05
+
+# Target bands for realized forecast bias: the company should underforecast
+# proven winners and overforecast new launches.
+[bias]
+winners_low = 0.85
+winners_high = 0.95
+launches_low = 1.2
+launches_high = 1.6
+
+[checkpoints]
+# Snapshot before each agent day for near-term debugging and branching. Only the
+# two newest checkpoints in each run survive; month starts are not exempt, so
+# arbitrary historical branching is intentionally unavailable.
+enabled = true
+root = "runs/checkpoints"
+keep_last = 2
+branch_path = "data/branch-{name}.duckdb"
+
+[db]
+path = "data/company.duckdb"

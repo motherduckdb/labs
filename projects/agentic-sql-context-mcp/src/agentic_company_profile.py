@@ -117,7 +117,7 @@ class AgenticCompanyProfile:
         root = (
             Path(configured).expanduser()
             if configured
-            else REPO_ROOT.parents[2] / "the-agentic-company"
+            else REPO_ROOT.parent / "the-agentic-company"
         )
         return root / "benchmarks" / "dabstep_agentic_company"
 

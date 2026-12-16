@@ -1,0 +1,454 @@
+{
+  "portfolio": {
+    "company_name": "Foothold Outfitters",
+    "category": "Technical gear for working and trail dogs",
+    "hq_city": "Missoula, Montana",
+    "founded_year": 2014,
+    "brand_voice": "Plainspoken and slightly stubborn. We talk about gear the way a guide talks about gear: what it does, what it weighs, what breaks first. No lifestyle copy, no exclamation points, and we say when a product is not for you.",
+    "founding_backstory": "Foothold started in 2014 in a Missoula garage, sewing dog packs for trail runners who were sick of watching a bargain pack shred on the first scramble. For four years it was two people and a walking-foot machine, selling at trail races out of a Tacoma. The turn came in 2018 when a lighted collar we had designed as a throwaway accessory got picked up by a regional farm-and-ranch chain, and we went from four hundred units a month to eleven thousand in a single season. We were not ready. We funded that first mass purchase order on a personal line of credit, then discovered the collars had a solder joint that failed after roughly forty charge cycles, and spent the whole of 2019 paying for replacements out of pocket while the chargebacks stacked up. It nearly ended the company and it permanently changed how we qualify a factory. Today we run five platforms, two contract manufacturers, and a warehouse outside Missoula, and we still test every electronics run to failure before it ships.",
+    "target_annual_revenue": 22000000.0,
+    "dtc_revenue_share": 0.42,
+    "suppliers": [
+      {
+        "name": "Qingdao Ridgeworks",
+        "country": "CN",
+        "specialty": "Injection-molded hardware, LED electronics, anodized clips.",
+        "moq_units": 2500,
+        "lead_time_days": 42,
+        "ocean_transit_days": 30,
+        "air_transit_days": 6,
+        "deposit_pct": 0.25,
+        "payment_terms_days": 120,
+        "quality_score": 0.94,
+        "reliability_score": 0.9,
+        "relationship_years": 6.0
+      },
+      {
+        "name": "Binh Duong Canvas Co",
+        "country": "VN",
+        "specialty": "Cut-and-sew technical softgoods, webbing, waxed canvas.",
+        "moq_units": 1200,
+        "lead_time_days": 48,
+        "ocean_transit_days": 34,
+        "air_transit_days": 7,
+        "deposit_pct": 0.25,
+        "payment_terms_days": 120,
+        "quality_score": 0.86,
+        "reliability_score": 0.78,
+        "relationship_years": 2.5
+      }
+    ],
+    "platforms": [
+      {
+        "name": "Trailhead Dog Pack",
+        "category": "outdoor",
+        "description": "Load-bearing saddle pack for dogs 30-90lb, with a molded spine plate.",
+        "supplier_name": "Binh Duong Canvas Co",
+        "seasonality_profile": "holiday_q4",
+        "expected_return_rate": 0.12,
+        "tooling": {
+          "description": "Spine plate and buckle family tooling, four cavities.",
+          "cost": 62000.0,
+          "useful_life_months": 60,
+          "capitalized_months_ago": 34
+        },
+        "skus": [
+          {
+            "colorway": "Basalt",
+            "unit_cost": 18.5,
+            "wholesale_price": 34.0,
+            "list_price": 68.0,
+            "units_per_carton": 6,
+            "cartons_per_pallet": 24,
+            "demand_share": 2.4
+          },
+          {
+            "colorway": "Lichen",
+            "unit_cost": 18.5,
+            "wholesale_price": 34.0,
+            "list_price": 68.0,
+            "units_per_carton": 6,
+            "cartons_per_pallet": 24,
+            "demand_share": 1.55
+          },
+          {
+            "colorway": "Ember",
+            "unit_cost": 19.2,
+            "wholesale_price": 35.0,
+            "list_price": 72.0,
+            "units_per_carton": 6,
+            "cartons_per_pallet": 24,
+            "demand_share": 0.7
+          },
+          {
+            "colorway": "Blackout",
+            "unit_cost": 19.2,
+            "wholesale_price": 35.0,
+            "list_price": 72.0,
+            "units_per_carton": 6,
+            "cartons_per_pallet": 24,
+            "demand_share": 0.45
+          }
+        ]
+      },
+      {
+        "name": "Basin Collapsible Bowl",
+        "category": "outdoor",
+        "description": "Silicone travel bowl with a carabiner rim, the impulse buy at checkout.",
+        "supplier_name": "Qingdao Ridgeworks",
+        "seasonality_profile": "holiday_q4",
+        "expected_return_rate": 0.05,
+        "tooling": {
+          "description": "Two-shot silicone mold with rim insert.",
+          "cost": 34000.0,
+          "useful_life_months": 72,
+          "capitalized_months_ago": 52
+        },
+        "skus": [
+          {
+            "colorway": "Slate",
+            "unit_cost": 3.2,
+            "wholesale_price": 6.5,
+            "list_price": 14.0,
+            "units_per_carton": 24,
+            "cartons_per_pallet": 40,
+            "demand_share": 1.9
+          },
+          {
+            "colorway": "Clay",
+            "unit_cost": 3.2,
+            "wholesale_price": 6.5,
+            "list_price": 14.0,
+            "units_per_carton": 24,
+            "cartons_per_pallet": 40,
+            "demand_share": 1.1
+          },
+          {
+            "colorway": "Fern",
+            "unit_cost": 3.4,
+            "wholesale_price": 6.8,
+            "list_price": 15.0,
+            "units_per_carton": 24,
+            "cartons_per_pallet": 40,
+            "demand_share": 0.55
+          }
+        ]
+      },
+      {
+        "name": "Nightwatch LED Collar",
+        "category": "pet",
+        "description": "Rechargeable lighted collar; the product that got the brand into mass retail.",
+        "supplier_name": "Qingdao Ridgeworks",
+        "seasonality_profile": "holiday_q4",
+        "expected_return_rate": 0.09,
+        "tooling": {
+          "description": "Housing tooling plus the potting fixture for the LED strip.",
+          "cost": 71000.0,
+          "useful_life_months": 48,
+          "capitalized_months_ago": 20
+        },
+        "skus": [
+          {
+            "colorway": "Signal Orange",
+            "unit_cost": 9.4,
+            "wholesale_price": 19.0,
+            "list_price": 38.0,
+            "units_per_carton": 12,
+            "cartons_per_pallet": 32,
+            "demand_share": 2.1
+          },
+          {
+            "colorway": "Ice",
+            "unit_cost": 9.4,
+            "wholesale_price": 19.0,
+            "list_price": 38.0,
+            "units_per_carton": 12,
+            "cartons_per_pallet": 32,
+            "demand_share": 1.35
+          },
+          {
+            "colorway": "Midnight",
+            "unit_cost": 9.8,
+            "wholesale_price": 19.5,
+            "list_price": 39.0,
+            "units_per_carton": 12,
+            "cartons_per_pallet": 32,
+            "demand_share": 0.85
+          },
+          {
+            "colorway": "Rosewater",
+            "unit_cost": 9.8,
+            "wholesale_price": 19.5,
+            "list_price": 39.0,
+            "units_per_carton": 12,
+            "cartons_per_pallet": 32,
+            "demand_share": 0.35
+          }
+        ]
+      },
+      {
+        "name": "Homestead Feeder Stand",
+        "category": "home",
+        "description": "Powder-coated raised feeder with swappable ceramic bowls.",
+        "supplier_name": "Qingdao Ridgeworks",
+        "seasonality_profile": "holiday_q4",
+        "expected_return_rate": 0.14,
+        "tooling": {
+          "description": "Weld jig and bowl ring die set.",
+          "cost": 48000.0,
+          "useful_life_months": 84,
+          "capitalized_months_ago": 41
+        },
+        "skus": [
+          {
+            "colorway": "Matte Black",
+            "unit_cost": 24.0,
+            "wholesale_price": 46.0,
+            "list_price": 92.0,
+            "units_per_carton": 4,
+            "cartons_per_pallet": 20,
+            "demand_share": 1.15
+          },
+          {
+            "colorway": "Bone",
+            "unit_cost": 24.0,
+            "wholesale_price": 46.0,
+            "list_price": 92.0,
+            "units_per_carton": 4,
+            "cartons_per_pallet": 20,
+            "demand_share": 0.6
+          },
+          {
+            "colorway": "Sage",
+            "unit_cost": 25.0,
+            "wholesale_price": 48.0,
+            "list_price": 96.0,
+            "units_per_carton": 4,
+            "cartons_per_pallet": 20,
+            "demand_share": 0.3
+          }
+        ]
+      },
+      {
+        "name": "Switchback Leash",
+        "category": "outdoor",
+        "description": "Six-foot climbing-webbing leash with a machined swivel.",
+        "supplier_name": "Binh Duong Canvas Co",
+        "seasonality_profile": "holiday_q4",
+        "expected_return_rate": 0.07,
+        "tooling": {
+          "description": "Swivel machining fixture and webbing die.",
+          "cost": 39000.0,
+          "useful_life_months": 60,
+          "capitalized_months_ago": 28
+        },
+        "skus": [
+          {
+            "colorway": "Basalt",
+            "unit_cost": 6.8,
+            "wholesale_price": 14.0,
+            "list_price": 28.0,
+            "units_per_carton": 18,
+            "cartons_per_pallet": 36,
+            "demand_share": 1.8
+          },
+          {
+            "colorway": "Lichen",
+            "unit_cost": 6.8,
+            "wholesale_price": 14.0,
+            "list_price": 28.0,
+            "units_per_carton": 18,
+            "cartons_per_pallet": 36,
+            "demand_share": 1.2
+          },
+          {
+            "colorway": "Ember",
+            "unit_cost": 7.1,
+            "wholesale_price": 14.5,
+            "list_price": 29.0,
+            "units_per_carton": 18,
+            "cartons_per_pallet": 36,
+            "demand_share": 0.65
+          },
+          {
+            "colorway": "Tidewater",
+            "unit_cost": 7.1,
+            "wholesale_price": 14.5,
+            "list_price": 29.0,
+            "units_per_carton": 18,
+            "cartons_per_pallet": 36,
+            "demand_share": 0.4
+          }
+        ]
+      }
+    ],
+    "rationale": "Two suppliers rather than three keeps the softgoods and the hardgoods cleanly separated, and makes the weaker Vietnamese partner a real single point of failure on the two platforms that carry the brand. The catalog is deliberately top-heavy: four SKUs do most of the volume and the rest are shelf presence."
+  },
+  "commercial": {
+    "accounts": [
+      {
+        "name": "Cordell Farm & Ranch",
+        "account_type": "mass",
+        "payment_terms_days": 60,
+        "fill_rate_requirement": 0.96,
+        "chargeback_rate": 0.03,
+        "relationship_years": 7.0,
+        "placements": [
+          {
+            "sku": "SKU-0301",
+            "doors": 1450,
+            "weekly_units_per_door": 1.45,
+            "price_index": 0.92,
+            "months_on_shelf": 64
+          },
+          {
+            "sku": "SKU-0302",
+            "doors": 1450,
+            "weekly_units_per_door": 0.95,
+            "price_index": 0.92,
+            "months_on_shelf": 48
+          },
+          {
+            "sku": "SKU-0303",
+            "doors": 900,
+            "weekly_units_per_door": 0.7,
+            "price_index": 0.92,
+            "months_on_shelf": 22
+          },
+          {
+            "sku": "SKU-0201",
+            "doors": 1450,
+            "weekly_units_per_door": 2.6,
+            "price_index": 0.9,
+            "months_on_shelf": 58
+          },
+          {
+            "sku": "SKU-0202",
+            "doors": 1100,
+            "weekly_units_per_door": 1.7,
+            "price_index": 0.9,
+            "months_on_shelf": 40
+          },
+          {
+            "sku": "SKU-0501",
+            "doors": 1450,
+            "weekly_units_per_door": 1.3,
+            "price_index": 0.93,
+            "months_on_shelf": 44
+          },
+          {
+            "sku": "SKU-0502",
+            "doors": 980,
+            "weekly_units_per_door": 0.95,
+            "price_index": 0.93,
+            "months_on_shelf": 30
+          },
+          {
+            "sku": "SKU-0101",
+            "doors": 620,
+            "weekly_units_per_door": 0.55,
+            "price_index": 0.94,
+            "months_on_shelf": 26
+          }
+        ]
+      },
+      {
+        "name": "Kestrel Outdoor Supply",
+        "account_type": "specialty",
+        "payment_terms_days": 45,
+        "fill_rate_requirement": 0.92,
+        "chargeback_rate": 0.015,
+        "relationship_years": 4.0,
+        "placements": [
+          {
+            "sku": "SKU-0101",
+            "doors": 310,
+            "weekly_units_per_door": 1.3,
+            "price_index": 1.0,
+            "months_on_shelf": 42
+          },
+          {
+            "sku": "SKU-0102",
+            "doors": 310,
+            "weekly_units_per_door": 0.95,
+            "price_index": 1.0,
+            "months_on_shelf": 42
+          },
+          {
+            "sku": "SKU-0103",
+            "doors": 180,
+            "weekly_units_per_door": 0.6,
+            "price_index": 1.0,
+            "months_on_shelf": 14
+          },
+          {
+            "sku": "SKU-0501",
+            "doors": 310,
+            "weekly_units_per_door": 1.6,
+            "price_index": 0.98,
+            "months_on_shelf": 42
+          },
+          {
+            "sku": "SKU-0503",
+            "doors": 240,
+            "weekly_units_per_door": 0.9,
+            "price_index": 0.98,
+            "months_on_shelf": 18
+          },
+          {
+            "sku": "SKU-0401",
+            "doors": 210,
+            "weekly_units_per_door": 0.55,
+            "price_index": 1.0,
+            "months_on_shelf": 25
+          },
+          {
+            "sku": "SKU-0402",
+            "doors": 150,
+            "weekly_units_per_door": 0.4,
+            "price_index": 1.0,
+            "months_on_shelf": 25
+          }
+        ]
+      }
+    ],
+    "departments": {
+      "warehouse": 24,
+      "cx": 6,
+      "marketing": 5,
+      "sales": 5,
+      "product": 4,
+      "supply_chain": 4,
+      "finance": 3,
+      "general_admin": 3,
+      "avg_salary": {
+        "warehouse": 49000.0,
+        "cx": 53000.0,
+        "marketing": 97000.0,
+        "sales": 108000.0,
+        "product": 116000.0,
+        "supply_chain": 98000.0,
+        "finance": 112000.0,
+        "general_admin": 128000.0
+      }
+    },
+    "balance_sheet": {
+      "cash": 3200000.0,
+      "revolver_limit": 4000000.0,
+      "revolver_drawn": 750000.0,
+      "term_debt": 4200000.0,
+      "term_debt_rate": 0.088,
+      "term_debt_years_remaining": 3.0,
+      "opening_days_of_stock": 85,
+      "lender_name": "Bitterroot Commercial Bank",
+      "covenant_notes": "Fixed-charge coverage of at least 1.15x tested quarterly; inventory advance rate steps down if turns fall below 2.8."
+    },
+    "cx_policy": {
+      "return_window_days": 60,
+      "refund_leniency": 0.55,
+      "restock_share": 0.58,
+      "policy_summary": "Sixty-day returns on anything unused, and we replace failed electronics for two years without argument \u2014 a policy the 2019 collar recall wrote for us."
+    },
+    "rationale": "Cordell is the volume and the risk: three quarters of wholesale dollars and a 96% fill-rate requirement we have missed twice. Kestrel is smaller but takes the premium pack line at full wholesale, which is where the margin lives."
+  }
+}
