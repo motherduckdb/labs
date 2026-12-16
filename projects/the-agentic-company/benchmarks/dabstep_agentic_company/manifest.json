@@ -1,0 +1,105 @@
+{
+  "name": "Agentic Company DABstep",
+  "version": "0.3.1",
+  "paper": "https://arxiv.org/abs/2506.23719",
+  "snapshot_cutoff": "2026-07-31",
+  "task_count": 40,
+  "topic_count": 10,
+  "difficulty_distribution": {
+    "easy": 10,
+    "hard": 30
+  },
+  "excluded_schemas": [
+    "ground_truth",
+    "sim"
+  ],
+  "source_database": {
+    "path": "data/company_for_analysis.duckdb",
+    "bytes": 705441792,
+    "sha256": "0a3c0bd92591093ad936d4eeb3cecf60958916dbbfd75ea4210b88619f0d9aa2"
+  },
+  "context_files": [
+    "benchmarks/dabstep_agentic_company/manual.md"
+  ],
+  "private_semantic_contracts": {
+    "path": "benchmarks/dabstep_agentic_company/contracts.jsonl",
+    "sha256": "383bc7df1939958671ea299f692fb7f26abea9280f3e51810fb67e462bc45a42",
+    "public_context": false
+  },
+  "semantic_regression_tests": {
+    "path": "tests/test_dabstep_benchmark_semantics.py",
+    "sha256": "050976dbecf7d0574ec8627e4458428f368c60c84727854b2fd553a906bc2fa1"
+  },
+  "topics": [
+    {
+      "topic_id": "T01",
+      "topic": "Product portfolio and unit economics",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T02",
+      "topic": "DTC customers and realized revenue",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T03",
+      "topic": "Marketing efficiency and planning",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T04",
+      "topic": "Wholesale account performance",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T05",
+      "topic": "Inventory availability and demand cover",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T06",
+      "topic": "Procurement and supplier risk",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T07",
+      "topic": "Customer experience and product quality",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T08",
+      "topic": "Financial health and cash conversion",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T09",
+      "topic": "Workforce and operating capacity",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    },
+    {
+      "topic_id": "T10",
+      "topic": "ERP controls and auditability",
+      "task_count": 4,
+      "easy_count": 1,
+      "hard_count": 3
+    }
+  ]
+}

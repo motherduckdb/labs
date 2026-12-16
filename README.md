@@ -29,6 +29,7 @@ Each experiment lives in its own directory under [`projects/`](./projects/). Bro
 | [`postgres-vs-motherduck`](./projects/postgres-vs-motherduck/) | Same query, same `pg` driver, two engines side by side — a Next.js page fires one heavy aggregate at managed Postgres and at MotherDuck at once and charts each as it answers, with server-measured latency. Includes a Python pipeline to load Postgres → MotherDuck. Deploys to Vercel. |
 | [`quackbot`](./projects/quackbot/) | Slack bot port of `data-chat-mini`'s chat-with-your-data agent — read-only MotherDuck SQL over MCP in Slack threads, `mviz` charts as PNGs, native Slack tables, MotherDuck guides as the context layer, Postgres-backed conversation state, and `controllog` telemetry. |
 | [`react-components`](./projects/react-components/) | Open-source React components extracted from MotherDuck's website and docs — embed a public Dive, embed a private Dive, and an in-browser MotherDuck SQL editor. |
+| [`the-agentic-company`](./projects/the-agentic-company/) | Turn-based business simulation of a fictional consumer-products brand: seven LLM department heads and an adversarial "market" agent run the company day by day over a modular ERP in DuckDB, with balanced journals and a public causal trail. Also generates the 40-question Agentic Company DABStep benchmark used by `agentic-sql-context-mcp`. |
 <!-- END PROJECT LIST -->
 
 ## Structure

@@ -141,9 +141,9 @@ Raw per-question results stay local; `results/sweep/*/summary.csv` is the record
 ### Agentic Company benchmark profile
 
 The same evaluation loop can run the 40-question Agentic Company DABstep set. It reads the
-canonical `questions.jsonl` and `manual.md` from the adjacent `the-agentic-company` repository;
-it does not copy them into this project. By default that repository is resolved as
-`../../../the-agentic-company` from this project (set `AGENTIC_COMPANY_REPO` to override it).
+canonical `questions.jsonl` and `manual.md` from the sibling [`the-agentic-company`](../the-agentic-company)
+project; it does not copy them into this project. By default that project is resolved as
+`../the-agentic-company` from this project (set `AGENTIC_COMPANY_REPO` to override it).
 The v0.3.1 manifest contract and exact question/manual hashes are validated before model spend.
 
 Only `manual.md` is published as model context. The architecture documents and private semantic
